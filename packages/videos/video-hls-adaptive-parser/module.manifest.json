@@ -1,0 +1,49 @@
+{
+  "module_key": "videos.video_hls_adaptive_parser",
+  "name": "Analisador de Perfis Adaptativos de Vídeo",
+  "description": "Seleciona variante de resolução Cloudinary adequada à largura de banda móvel angolana.",
+  "domain": "videos",
+  "supabaseDomain": "reels",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 92,
+  "createdAt": "2026-11-16T21:31:55.901Z",
+  "features": [
+    {
+      "feature_key": "videos.video_hls_adaptive_parser.core_engine",
+      "name": "Normalizador e Analisador de AdaptiveVideoVariant",
+      "description": "Extrai e sanitiza atributos estruturados com segurança em videos.",
+      "domain": "videos",
+      "supabaseDomain": "reels",
+      "module_key": "videos.video_hls_adaptive_parser",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Prioriza estabilidade em redes 3G/4G abaixo de 1200 kbps",
+        "Valida largura e altura positivas"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/videoHlsAdaptiveParserParser.service.ts",
+      "testFile": "tests/video-hls-adaptive-parser.test.ts"
+    },
+    {
+      "feature_key": "videos.video_hls_adaptive_parser.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de AdaptiveVideoVariant",
+      "description": "Processa conjuntos de registos de videos, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "videos",
+      "supabaseDomain": "reels",
+      "module_key": "videos.video_hls_adaptive_parser",
+      "status": "active",
+      "priority": 90,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (videos.video_hls_adaptive_parser)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "videos.video_hls_adaptive_parser.core_engine"
+      ],
+      "entryPoint": "src/videoHlsAdaptiveParserBatchAudit.service.ts",
+      "testFile": "tests/video-hls-adaptive-parser.test.ts"
+    }
+  ]
+}

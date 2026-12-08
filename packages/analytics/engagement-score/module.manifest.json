@@ -1,0 +1,28 @@
+{
+  "module_key": "analytics.engagement_score",
+  "name": "Índice Determinístico de Interação Comunitária",
+  "description": "Cálculo transparente de pontuação de interação a partir de métricas reais de publicações, comentários e partilhas.",
+  "domain": "analytics",
+  "supabaseDomain": "infrastructure",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T19:13:36.734Z",
+  "features": [
+    {
+      "feature_key": "analytics.community_health_index",
+      "name": "Cálculo de Índice de Interação Real",
+      "description": "Calcula taxa de interação normalizada a partir de contagens verificadas sem usar dados fictícios.",
+      "domain": "analytics",
+      "supabaseDomain": "infrastructure",
+      "module_key": "analytics.engagement_score",
+      "status": "active",
+      "acceptance_criteria": [
+        "Rejeitar contagens negativas ou não finitas",
+        "Calcular pontuação ponderada determinística para ranking e relatórios reais"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/engagementScore.service.ts",
+      "testFile": "tests/engagementScore.test.ts"
+    }
+  ]
+}

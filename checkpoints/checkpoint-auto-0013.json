@@ -1,0 +1,182 @@
+{
+  "checkpoint": {
+    "version": "2.0.0",
+    "batchNumber": 13,
+    "batchId": "auto-0013",
+    "cursorIndex": 275,
+    "status": "failed",
+    "stopReason": "Erro de verificação no lote",
+    "startedAt": "2026-11-16T21:30:17.203Z",
+    "updatedAt": "2026-11-17T04:23:44.705Z",
+    "totalFiles": 1454,
+    "targetFiles": 500000,
+    "percentFilesGoal": 0.2908,
+    "newFilesCreatedLastBatch": 270,
+    "totalNewFilesByEngine": 2503,
+    "implementedFeatures": 279,
+    "testedFeatures": 279,
+    "targetFeatures": 1000000,
+    "percentFeaturesGoal": 0.0279,
+    "packagesCompleted": 143,
+    "testsPassed": 548,
+    "testsFailed": 0,
+    "errors": [
+      "packages/security/tsconfig.json: packages/security/audit-log-redactor-lifecycle-core-engine/tests/audit-log-redactor-lifecycle-core-engine.test.ts(4,50): error TS2307: Cannot find module '../src/auditLogRedactorLifecycleCoreEngineBatchAudit.service' or its corresponding type declarations.\npackages/security/block-list-enforcement-validation-core-engine/src/blockListEnforcementValidationCoreEngineValidator.service.ts(1,70): error TS2307: Cannot find module './types' or its corresponding type declarations.\npackages/security/block-list-enforcement-validation-core-engine/tests/block-list-enforcement-validation-core-engine.test.ts(4,47): error TS2307: Cannot find module '../src/blockListEnforcementValidationCoreEngineBatchAudit.service' or its corresponding type declarations.\n"
+    ],
+    "currentCheckpointFile": "checkpoints/checkpoint-auto-0013.json",
+    "supabaseSync": {
+      "attempted": false,
+      "status": "skipped_no_credentials",
+      "modulesSynced": 0,
+      "featuresSynced": 0,
+      "dependenciesSynced": 0,
+      "message": "Sincronização Supabase executada apenas quando ativada com credencial administrativa."
+    },
+    "resourceSnapshot": {
+      "freeMemMb": 2842,
+      "totalMemMb": 4096,
+      "loadAvg1m": 0,
+      "batchDurationMs": 10955
+    }
+  },
+  "verification": {
+    "scope": "batch",
+    "packagesChecked": 30,
+    "passedTestFiles": 30,
+    "failedTestFiles": 0,
+    "passedAssertions": 60,
+    "typecheckPassed": false,
+    "typecheckErrors": [
+      "packages/security/tsconfig.json: packages/security/audit-log-redactor-lifecycle-core-engine/tests/audit-log-redactor-lifecycle-core-engine.test.ts(4,50): error TS2307: Cannot find module '../src/auditLogRedactorLifecycleCoreEngineBatchAudit.service' or its corresponding type declarations.\npackages/security/block-list-enforcement-validation-core-engine/src/blockListEnforcementValidationCoreEngineValidator.service.ts(1,70): error TS2307: Cannot find module './types' or its corresponding type declarations.\npackages/security/block-list-enforcement-validation-core-engine/tests/block-list-enforcement-validation-core-engine.test.ts(4,47): error TS2307: Cannot find module '../src/blockListEnforcementValidationCoreEngineBatchAudit.service' or its corresponding type declarations.\n"
+    ],
+    "securityViolations": [],
+    "durationMs": 10881
+  },
+  "audit": {
+    "timestamp": "2026-11-17T04:23:44.698Z",
+    "totalFiles": 1454,
+    "srcFiles": 98,
+    "packageFiles": 1306,
+    "testFiles": 151,
+    "scriptFiles": 6,
+    "emptyFiles": [],
+    "duplicateModuleKeys": [],
+    "duplicateFeatureKeys": [],
+    "registeredPackages": 143,
+    "registeredFeatures": 279,
+    "domainCounts": {
+      "accessibility": {
+        "packages": 2,
+        "features": 3
+      },
+      "ai": {
+        "packages": 2,
+        "features": 3
+      },
+      "analytics": {
+        "packages": 1,
+        "features": 1
+      },
+      "auth": {
+        "packages": 1,
+        "features": 2
+      },
+      "book_reader": {
+        "packages": 1,
+        "features": 2
+      },
+      "calls": {
+        "packages": 1,
+        "features": 2
+      },
+      "challenges": {
+        "packages": 1,
+        "features": 2
+      },
+      "commerce": {
+        "packages": 1,
+        "features": 2
+      },
+      "communities": {
+        "packages": 1,
+        "features": 2
+      },
+      "digital_library": {
+        "packages": 1,
+        "features": 2
+      },
+      "events": {
+        "packages": 1,
+        "features": 2
+      },
+      "feed": {
+        "packages": 43,
+        "features": 85
+      },
+      "i18n": {
+        "packages": 1,
+        "features": 2
+      },
+      "infrastructure": {
+        "packages": 1,
+        "features": 2
+      },
+      "integrations": {
+        "packages": 1,
+        "features": 2
+      },
+      "messages": {
+        "packages": 34,
+        "features": 68
+      },
+      "moderation": {
+        "packages": 31,
+        "features": 61
+      },
+      "music": {
+        "packages": 1,
+        "features": 2
+      },
+      "notifications": {
+        "packages": 1,
+        "features": 2
+      },
+      "organizations": {
+        "packages": 1,
+        "features": 2
+      },
+      "payments": {
+        "packages": 1,
+        "features": 1
+      },
+      "posts": {
+        "packages": 7,
+        "features": 13
+      },
+      "profiles": {
+        "packages": 1,
+        "features": 2
+      },
+      "projects": {
+        "packages": 1,
+        "features": 2
+      },
+      "reels": {
+        "packages": 2,
+        "features": 4
+      },
+      "security": {
+        "packages": 2,
+        "features": 4
+      },
+      "social": {
+        "packages": 1,
+        "features": 2
+      },
+      "videos": {
+        "packages": 1,
+        "features": 2
+      }
+    }
+  }
+}

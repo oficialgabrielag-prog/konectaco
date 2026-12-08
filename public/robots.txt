@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /notifications
+Disallow: /settings
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+Disallow: /create
+Disallow: /verification
+
+Sitemap: https://konectaangola.online/sitemap.xml

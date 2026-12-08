@@ -1,0 +1,49 @@
+{
+  "module_key": "projects.project_milestone_fsm",
+  "name": "Gestor de Marcos e Candidaturas de Projetos",
+  "description": "Controla estados de candidatura, aprovação em equipa e entrega verificável de marcos em projetos.",
+  "domain": "projects",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 84,
+  "createdAt": "2026-11-16T21:31:55.912Z",
+  "features": [
+    {
+      "feature_key": "projects.project_milestone_fsm.core_engine",
+      "name": "Máquina de Estados de ProjectMilestoneItem",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de projects.",
+      "domain": "projects",
+      "supabaseDomain": "social",
+      "module_key": "projects.project_milestone_fsm",
+      "status": "active",
+      "priority": 84,
+      "acceptance_criteria": [
+        "Aprovação requer estado prévio submitted",
+        "Reabertura preserva histórico de submissão"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/projectMilestoneFsmStateMachine.service.ts",
+      "testFile": "tests/project-milestone-fsm.test.ts"
+    },
+    {
+      "feature_key": "projects.project_milestone_fsm.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ProjectMilestoneItem",
+      "description": "Processa conjuntos de registos de projects, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "projects",
+      "supabaseDomain": "social",
+      "module_key": "projects.project_milestone_fsm",
+      "status": "active",
+      "priority": 82,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (projects.project_milestone_fsm)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "projects.project_milestone_fsm.core_engine"
+      ],
+      "entryPoint": "src/projectMilestoneFsmBatchAudit.service.ts",
+      "testFile": "tests/project-milestone-fsm.test.ts"
+    }
+  ]
+}

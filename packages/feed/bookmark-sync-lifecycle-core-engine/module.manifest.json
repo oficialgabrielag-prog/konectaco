@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.bookmark_sync_lifecycle_core_engine",
+  "name": "Sincronização de Guardados — Ciclo de Estados (Núcleo Base)",
+  "description": "Transições auditáveis de estado sem regressões inválidas para sincronização de guardados no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:13.685Z",
+  "features": [
+    {
+      "feature_key": "feed.bookmark_sync_lifecycle_core_engine.core_engine",
+      "name": "Máquina de Estados de SavedFeedEntry",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.bookmark_sync_lifecycle_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Deduplica itemId por utilizador",
+        "Ordena por data mais recente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/bookmarkSyncLifecycleCoreEngineStateMachine.service.ts",
+      "testFile": "tests/bookmark-sync-lifecycle-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.bookmark_sync_lifecycle_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de SavedFeedEntry",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.bookmark_sync_lifecycle_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.bookmark_sync_lifecycle_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.bookmark_sync_lifecycle_core_engine.core_engine"
+      ],
+      "entryPoint": "src/bookmarkSyncLifecycleCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/bookmark-sync-lifecycle-core-engine.test.ts"
+    }
+  ]
+}

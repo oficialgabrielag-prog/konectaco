@@ -1,0 +1,49 @@
+{
+  "module_key": "infrastructure.infrastructure_circuit_breaker",
+  "name": "Disjuntor de Resiliência para Serviços Externos",
+  "description": "Isola falhas consecutivas em serviços externos abrindo circuito temporário e permitindo meia-abertura segura.",
+  "domain": "infrastructure",
+  "supabaseDomain": "infrastructure",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 80,
+  "createdAt": "2026-11-16T21:31:55.932Z",
+  "features": [
+    {
+      "feature_key": "infrastructure.infrastructure_circuit_breaker.core_engine",
+      "name": "Máquina de Estados de CircuitBreakerState",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de infrastructure.",
+      "domain": "infrastructure",
+      "supabaseDomain": "infrastructure",
+      "module_key": "infrastructure.infrastructure_circuit_breaker",
+      "status": "active",
+      "priority": 80,
+      "acceptance_criteria": [
+        "Abre circuito após atingir limite de falhas",
+        "Permite teste controlado após cooldown expirado"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/infrastructureCircuitBreakerStateMachine.service.ts",
+      "testFile": "tests/infrastructure-circuit-breaker.test.ts"
+    },
+    {
+      "feature_key": "infrastructure.infrastructure_circuit_breaker.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de CircuitBreakerState",
+      "description": "Processa conjuntos de registos de infrastructure, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "infrastructure",
+      "supabaseDomain": "infrastructure",
+      "module_key": "infrastructure.infrastructure_circuit_breaker",
+      "status": "active",
+      "priority": 78,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (infrastructure.infrastructure_circuit_breaker)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "infrastructure.infrastructure_circuit_breaker.core_engine"
+      ],
+      "entryPoint": "src/infrastructureCircuitBreakerBatchAudit.service.ts",
+      "testFile": "tests/infrastructure-circuit-breaker.test.ts"
+    }
+  ]
+}

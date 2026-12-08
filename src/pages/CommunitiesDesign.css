@@ -1,0 +1,445 @@
+/* =========================================
+   KONECTA — COMMUNITIES DESIGN 2026
+   REDESIGN FRONTEND NÃO DESTRUTIVO
+   ========================================= */
+
+.communities-page {
+  --community-blue: #1877F2;
+  --community-navy: #173F7D;
+  --community-bg: #F0F2F5;
+  --community-white: #FFFFFF;
+  --community-text: #1C1E21;
+  --community-muted: #65676B;
+  --community-border: #E4E6EB;
+
+  background: var(--community-bg);
+  color: var(--community-text);
+  min-height: 100%;
+  font-family: Arial, sans-serif;
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+.communities-page .communities-content {
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 20px 16px 30px;
+}
+
+/* CABEÇALHO DA PÁGINA */
+
+.communities-page .communities-heading {
+  background: var(--community-white);
+  border: 1px solid var(--community-border);
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.communities-page .communities-heading h1,
+.communities-page .communities-heading h2 {
+  font-size: 23px;
+  font-weight: 750;
+  margin: 0 0 8px;
+  color: var(--community-text);
+}
+
+.communities-page .communities-heading p {
+  color: var(--community-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+/* BOTÕES */
+
+.communities-page button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.communities-page .community-primary,
+.communities-page button.community-primary {
+  background: var(--community-blue);
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 19px;
+  font-weight: 700;
+  transition: background .2s ease;
+}
+
+.communities-page .community-primary:hover {
+  background: #0866D1;
+}
+
+.communities-page .community-secondary {
+  background: white;
+  color: var(--community-navy);
+  border: 1px solid var(--community-border);
+  border-radius: 9px;
+  padding: 11px 17px;
+  font-weight: 600;
+}
+
+.communities-page .community-secondary:hover {
+  background: #F0F2F5;
+}
+
+/* PESQUISA */
+
+.communities-page .community-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 12px;
+  padding: 5px 12px;
+  margin-bottom: 17px;
+}
+
+.communities-page .community-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  padding: 12px 5px;
+  background: transparent;
+  color: var(--community-text);
+  box-shadow: none;
+}
+
+/* CATEGORIAS HORIZONTAIS */
+
+.communities-page .community-categories {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 3px 0 13px;
+  scrollbar-width: none;
+}
+
+.communities-page .community-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.communities-page .community-category {
+  flex: 0 0 auto;
+  padding: 10px 17px;
+  border: 1px solid var(--community-border);
+  border-radius: 22px;
+  background: white;
+  color: var(--community-text);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.communities-page .community-category.active {
+  background: var(--community-navy);
+  color: white;
+  border-color: var(--community-navy);
+}
+
+/* GRELHA DE COMUNIDADES */
+
+.communities-page .communities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* CARTÃO */
+
+.communities-page .community-card {
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 15px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  transition: box-shadow .2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.communities-page .community-card:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,.09);
+}
+
+/* CAPA */
+
+.communities-page .community-cover {
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  background: #E6EFFB;
+  position: relative;
+}
+
+.communities-page .community-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* IDENTIDADE */
+
+.communities-page .community-details {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.communities-page .community-name {
+  font-size: 18px;
+  font-weight: 750;
+  margin: 0 0 6px;
+  color: var(--community-text);
+}
+
+.communities-page .community-description {
+  font-size: 13px;
+  color: var(--community-muted);
+  line-height: 1.5;
+}
+
+.communities-page .community-members {
+  color: var(--community-muted);
+  font-size: 13px;
+  margin-top: 9px;
+}
+
+/* AÇÕES DOS CARTÕES */
+
+.communities-page .community-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  border-top: 1px solid var(--community-border);
+  padding-top: 12px;
+  margin-top: 13px;
+}
+
+/* PÁGINA INTERNA DA COMUNIDADE */
+
+.communities-page .community-profile {
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.communities-page .community-profile-cover {
+  height: 210px;
+  background: #DCE8F8;
+  overflow: hidden;
+  position: relative;
+}
+
+.communities-page .community-profile-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.communities-page .community-profile-info {
+  padding: 17px;
+}
+
+.communities-page .community-profile-title {
+  font-size: 23px;
+  font-weight: 750;
+  margin: 0 0 7px;
+  color: var(--community-text);
+}
+
+.communities-page .community-profile-meta {
+  color: var(--community-muted);
+  font-size: 13px;
+}
+
+/* ABAS INTERNAS */
+
+.communities-page .community-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+
+.communities-page .community-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.communities-page .community-tab {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #F0F2F5;
+  color: var(--community-muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.communities-page .community-tab.active {
+  background: var(--community-navy);
+  color: white;
+}
+
+/* PUBLICADOR DE CONTEÚDO */
+
+.communities-page .community-composer {
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 0 0 16px;
+}
+
+.communities-page .community-composer textarea {
+  width: 100%;
+  min-height: 85px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background: #F7F8FA;
+  border-radius: 10px;
+  padding: 13px;
+  color: var(--community-text);
+}
+
+/* PUBLICAÇÕES */
+
+.communities-page .community-post {
+  background: white;
+  border: 1px solid var(--community-border);
+  border-radius: 13px;
+  padding: 15px;
+  margin-bottom: 13px;
+}
+
+.communities-page .community-post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.communities-page .community-post img {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+/* MEMBROS */
+
+.communities-page .community-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  padding: 13px;
+  border: 1px solid var(--community-border);
+  border-radius: 12px;
+}
+
+.communities-page .community-member-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ESTADO DE MEMBRO */
+
+.communities-page .community-joined {
+  background: #E7F8F0;
+  color: #087C52;
+  border: 1px solid #B6EBD4;
+  border-radius: 22px;
+  padding: 10px 17px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* FORMULÁRIOS E MODAIS */
+
+.communities-page .community-modal {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  max-width: 500px;
+  width: 100%;
+}
+
+.communities-page input,
+.communities-page textarea,
+.communities-page select {
+  font-family: inherit;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .communities-page .communities-content {
+    padding: 13px 12px 25px;
+  }
+
+  .communities-page .communities-heading {
+    padding: 17px;
+  }
+
+  .communities-page .communities-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .communities-page .community-cover {
+    height: 165px;
+  }
+
+  .communities-page .community-profile-cover {
+    height: 175px;
+  }
+
+  .communities-page .community-card {
+    border-radius: 13px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .communities-page .communities-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 901px) {
+  .communities-page .communities-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

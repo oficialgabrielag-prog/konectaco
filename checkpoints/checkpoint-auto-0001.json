@@ -1,0 +1,101 @@
+{
+  "checkpoint": {
+    "version": "2.0.0",
+    "batchNumber": 1,
+    "batchId": "auto-0001",
+    "cursorIndex": 5,
+    "status": "running",
+    "startedAt": "2026-11-16T21:30:17.203Z",
+    "updatedAt": "2026-11-16T21:30:19.942Z",
+    "totalFiles": 238,
+    "targetFiles": 500000,
+    "percentFilesGoal": 0.0476,
+    "newFilesCreatedLastBatch": 54,
+    "totalNewFilesByEngine": 54,
+    "implementedFeatures": 17,
+    "testedFeatures": 17,
+    "targetFeatures": 1000000,
+    "percentFeaturesGoal": 0.0017,
+    "packagesCompleted": 12,
+    "testsPassed": 10,
+    "testsFailed": 0,
+    "errors": [],
+    "currentCheckpointFile": "checkpoints/checkpoint-auto-0001.json",
+    "supabaseSync": {
+      "attempted": false,
+      "status": "skipped_no_credentials",
+      "modulesSynced": 0,
+      "featuresSynced": 0,
+      "dependenciesSynced": 0,
+      "message": "Sincronização Supabase executada apenas quando ativada com credencial administrativa."
+    },
+    "resourceSnapshot": {
+      "freeMemMb": 2932,
+      "totalMemMb": 4096,
+      "loadAvg1m": 0,
+      "batchDurationMs": 2731
+    }
+  },
+  "verification": {
+    "scope": "batch",
+    "packagesChecked": 5,
+    "passedTestFiles": 5,
+    "failedTestFiles": 0,
+    "passedAssertions": 10,
+    "typecheckPassed": true,
+    "typecheckErrors": [],
+    "securityViolations": [],
+    "durationMs": 2698
+  },
+  "audit": {
+    "timestamp": "2026-11-16T21:30:19.938Z",
+    "totalFiles": 238,
+    "srcFiles": 98,
+    "packageFiles": 103,
+    "testFiles": 18,
+    "scriptFiles": 6,
+    "emptyFiles": [],
+    "duplicateModuleKeys": [],
+    "duplicateFeatureKeys": [],
+    "registeredPackages": 12,
+    "registeredFeatures": 17,
+    "domainCounts": {
+      "accessibility": {
+        "packages": 1,
+        "features": 1
+      },
+      "ai": {
+        "packages": 1,
+        "features": 1
+      },
+      "analytics": {
+        "packages": 1,
+        "features": 1
+      },
+      "feed": {
+        "packages": 2,
+        "features": 3
+      },
+      "moderation": {
+        "packages": 1,
+        "features": 1
+      },
+      "payments": {
+        "packages": 1,
+        "features": 1
+      },
+      "posts": {
+        "packages": 3,
+        "features": 5
+      },
+      "reels": {
+        "packages": 1,
+        "features": 2
+      },
+      "social": {
+        "packages": 1,
+        "features": 2
+      }
+    }
+  }
+}

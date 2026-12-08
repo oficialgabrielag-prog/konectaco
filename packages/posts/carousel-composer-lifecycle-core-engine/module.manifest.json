@@ -1,0 +1,49 @@
+{
+  "module_key": "posts.carousel_composer_lifecycle_core_engine",
+  "name": "Compositor de Carrossel Multimédia — Ciclo de Estados (Núcleo Base)",
+  "description": "Transições auditáveis de estado sem regressões inválidas para compositor de carrossel multimédia no domínio posts.",
+  "domain": "posts",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 97,
+  "createdAt": "2026-11-16T21:35:41.247Z",
+  "features": [
+    {
+      "feature_key": "posts.carousel_composer_lifecycle_core_engine.core_engine",
+      "name": "Máquina de Estados de PostCarouselSlide",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de posts.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.carousel_composer_lifecycle_core_engine",
+      "status": "active",
+      "priority": 97,
+      "acceptance_criteria": [
+        "Índice sequencial sem lacunas",
+        "Máximo de 10 slides por publicação"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/carouselComposerLifecycleCoreEngineStateMachine.service.ts",
+      "testFile": "tests/carousel-composer-lifecycle-core-engine.test.ts"
+    },
+    {
+      "feature_key": "posts.carousel_composer_lifecycle_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de PostCarouselSlide",
+      "description": "Processa conjuntos de registos de posts, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.carousel_composer_lifecycle_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (posts.carousel_composer_lifecycle_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "posts.carousel_composer_lifecycle_core_engine.core_engine"
+      ],
+      "entryPoint": "src/carouselComposerLifecycleCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/carousel-composer-lifecycle-core-engine.test.ts"
+    }
+  ]
+}

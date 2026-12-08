@@ -1,0 +1,11 @@
+{
+  "name": "@konecta/posts-post-attachment-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

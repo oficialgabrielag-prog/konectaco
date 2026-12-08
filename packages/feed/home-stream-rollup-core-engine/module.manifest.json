@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.home_stream_rollup_core_engine",
+  "name": "Stream Principal — Agregação de Métricas (Núcleo Base)",
+  "description": "Consolidação matemática de contadores reais para stream principal no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:06.843Z",
+  "features": [
+    {
+      "feature_key": "feed.home_stream_rollup_core_engine.core_engine",
+      "name": "Agregador de Métricas de HomeFeedEntry",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.home_stream_rollup_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Preserva ordem determinística por pontuação",
+        "Remove entradas duplicadas por ID"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/homeStreamRollupCoreEngineRollup.service.ts",
+      "testFile": "tests/home-stream-rollup-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.home_stream_rollup_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de HomeFeedEntry",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.home_stream_rollup_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.home_stream_rollup_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.home_stream_rollup_core_engine.core_engine"
+      ],
+      "entryPoint": "src/homeStreamRollupCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/home-stream-rollup-core-engine.test.ts"
+    }
+  ]
+}

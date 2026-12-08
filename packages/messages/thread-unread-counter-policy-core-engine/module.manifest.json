@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.thread_unread_counter_policy_core_engine",
+  "name": "Contador de Mensagens Não Lidas — Políticas de Acesso (Núcleo Base)",
+  "description": "Matriz de permissões e privacidade verificável para contador de mensagens não lidas no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:15.961Z",
+  "features": [
+    {
+      "feature_key": "messages.thread_unread_counter_policy_core_engine.core_engine",
+      "name": "Matriz de Políticas de ConversationUnreadState",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.thread_unread_counter_policy_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Mensagens próprias não incrementam não lidas",
+        "Leitura limpa contador atomicamente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/threadUnreadCounterPolicyCoreEnginePolicy.service.ts",
+      "testFile": "tests/thread-unread-counter-policy-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.thread_unread_counter_policy_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ConversationUnreadState",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.thread_unread_counter_policy_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.thread_unread_counter_policy_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.thread_unread_counter_policy_core_engine.core_engine"
+      ],
+      "entryPoint": "src/threadUnreadCounterPolicyCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/thread-unread-counter-policy-core-engine.test.ts"
+    }
+  ]
+}

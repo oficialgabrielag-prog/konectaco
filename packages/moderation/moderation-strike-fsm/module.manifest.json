@@ -1,0 +1,49 @@
+{
+  "module_key": "moderation.moderation_strike_fsm",
+  "name": "Escalonamento de Penalizações e Recursos de Moderação",
+  "description": "Processa alertas, suspensões temporárias, revisões de apelo e reposição de conta de forma auditável.",
+  "domain": "moderation",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-16T21:30:49.388Z",
+  "features": [
+    {
+      "feature_key": "moderation.moderation_strike_fsm.core_engine",
+      "name": "Máquina de Estados de ModerationCaseWorkflow",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de moderation.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.moderation_strike_fsm",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Recurso só pode ser aberto após action_applied",
+        "Cada decisão exige motivo registado"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/moderationStrikeFsmStateMachine.service.ts",
+      "testFile": "tests/moderation-strike-fsm.test.ts"
+    },
+    {
+      "feature_key": "moderation.moderation_strike_fsm.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ModerationCaseWorkflow",
+      "description": "Processa conjuntos de registos de moderation, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.moderation_strike_fsm",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (moderation.moderation_strike_fsm)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "moderation.moderation_strike_fsm.core_engine"
+      ],
+      "entryPoint": "src/moderationStrikeFsmBatchAudit.service.ts",
+      "testFile": "tests/moderation-strike-fsm.test.ts"
+    }
+  ]
+}

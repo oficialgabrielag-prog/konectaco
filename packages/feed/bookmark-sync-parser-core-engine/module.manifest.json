@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.bookmark_sync_parser_core_engine",
+  "name": "Sincronização de Guardados — Normalização e Análise (Núcleo Base)",
+  "description": "Normalização determinística de formato e protocolo para sincronização de guardados no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:13.688Z",
+  "features": [
+    {
+      "feature_key": "feed.bookmark_sync_parser_core_engine.core_engine",
+      "name": "Normalizador e Analisador de SavedFeedEntry",
+      "description": "Extrai e sanitiza atributos estruturados com segurança em feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.bookmark_sync_parser_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Deduplica itemId por utilizador",
+        "Ordena por data mais recente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/bookmarkSyncParserCoreEngineParser.service.ts",
+      "testFile": "tests/bookmark-sync-parser-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.bookmark_sync_parser_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de SavedFeedEntry",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.bookmark_sync_parser_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.bookmark_sync_parser_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.bookmark_sync_parser_core_engine.core_engine"
+      ],
+      "entryPoint": "src/bookmarkSyncParserCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/bookmark-sync-parser-core-engine.test.ts"
+    }
+  ]
+}

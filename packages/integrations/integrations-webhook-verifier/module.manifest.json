@@ -1,0 +1,49 @@
+{
+  "module_key": "integrations.integrations_webhook_verifier",
+  "name": "Normalizador e Guardião de Webhooks Externos",
+  "description": "Valida janela anti-replay, idempotência por chave de evento e assinatura em integrações externas.",
+  "domain": "integrations",
+  "supabaseDomain": "infrastructure",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 75,
+  "createdAt": "2026-11-16T21:31:55.934Z",
+  "features": [
+    {
+      "feature_key": "integrations.integrations_webhook_verifier.core_engine",
+      "name": "Validação Estrita de WebhookEnvelope",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para integrations.",
+      "domain": "integrations",
+      "supabaseDomain": "infrastructure",
+      "module_key": "integrations.integrations_webhook_verifier",
+      "status": "active",
+      "priority": 75,
+      "acceptance_criteria": [
+        "Janela máxima de tolerância de 300 segundos",
+        "Eventos já vistos são sinalizados para idempotência"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/integrationsWebhookVerifierValidator.service.ts",
+      "testFile": "tests/integrations-webhook-verifier.test.ts"
+    },
+    {
+      "feature_key": "integrations.integrations_webhook_verifier.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de WebhookEnvelope",
+      "description": "Processa conjuntos de registos de integrations, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "integrations",
+      "supabaseDomain": "infrastructure",
+      "module_key": "integrations.integrations_webhook_verifier",
+      "status": "active",
+      "priority": 73,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (integrations.integrations_webhook_verifier)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "integrations.integrations_webhook_verifier.core_engine"
+      ],
+      "entryPoint": "src/integrationsWebhookVerifierBatchAudit.service.ts",
+      "testFile": "tests/integrations-webhook-verifier.test.ts"
+    }
+  ]
+}

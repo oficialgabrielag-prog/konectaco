@@ -1,0 +1,49 @@
+{
+  "module_key": "auth.auth_token_claims_validator",
+  "name": "Validador Estrito de Claims e Sessão Supabase",
+  "description": "Verifica expiração temporal, UUID de utilizador e papel administrativo antes de ações sensíveis.",
+  "domain": "auth",
+  "supabaseDomain": "core",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 87,
+  "createdAt": "2026-11-16T21:31:55.908Z",
+  "features": [
+    {
+      "feature_key": "auth.auth_token_claims_validator.core_engine",
+      "name": "Validação Estrita de AuthSessionClaim",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para auth.",
+      "domain": "auth",
+      "supabaseDomain": "core",
+      "module_key": "auth.auth_token_claims_validator",
+      "status": "active",
+      "priority": 87,
+      "acceptance_criteria": [
+        "UUID v4 válido obrigatório",
+        "Rejeita sessões com expiração no passado"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/authTokenClaimsValidatorValidator.service.ts",
+      "testFile": "tests/auth-token-claims-validator.test.ts"
+    },
+    {
+      "feature_key": "auth.auth_token_claims_validator.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de AuthSessionClaim",
+      "description": "Processa conjuntos de registos de auth, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "auth",
+      "supabaseDomain": "core",
+      "module_key": "auth.auth_token_claims_validator",
+      "status": "active",
+      "priority": 85,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (auth.auth_token_claims_validator)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "auth.auth_token_claims_validator.core_engine"
+      ],
+      "entryPoint": "src/authTokenClaimsValidatorBatchAudit.service.ts",
+      "testFile": "tests/auth-token-claims-validator.test.ts"
+    }
+  ]
+}

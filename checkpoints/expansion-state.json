@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "batchNumber": 13,
+  "batchId": "auto-0013",
+  "cursorIndex": 275,
+  "status": "running",
+  "startedAt": "2026-11-16T21:30:17.203Z",
+  "updatedAt": "2026-11-17T04:23:52.084Z",
+  "totalFiles": 1454,
+  "targetFiles": 500000,
+  "percentFilesGoal": 0.2908,
+  "newFilesCreatedLastBatch": 270,
+  "totalNewFilesByEngine": 2503,
+  "implementedFeatures": 279,
+  "testedFeatures": 279,
+  "targetFeatures": 1000000,
+  "percentFeaturesGoal": 0.0279,
+  "packagesCompleted": 143,
+  "testsPassed": 548,
+  "testsFailed": 0,
+  "errors": [],
+  "currentCheckpointFile": "checkpoints/checkpoint-auto-0013.json",
+  "supabaseSync": {
+    "attempted": false,
+    "status": "skipped_no_credentials",
+    "modulesSynced": 0,
+    "featuresSynced": 0,
+    "dependenciesSynced": 0,
+    "message": "Sincronização Supabase executada apenas quando ativada com credencial administrativa."
+  },
+  "resourceSnapshot": {
+    "freeMemMb": 2842,
+    "totalMemMb": 4096,
+    "loadAvg1m": 0,
+    "batchDurationMs": 10955
+  }
+}

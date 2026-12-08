@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.dm_privacy_gate_rollup_core_engine",
+  "name": "Portão de Privacidade de Mensagens Diretas — Agregação de Métricas (Núcleo Base)",
+  "description": "Consolidação matemática de contadores reais para portão de privacidade de mensagens diretas no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:24.890Z",
+  "features": [
+    {
+      "feature_key": "messages.dm_privacy_gate_rollup_core_engine.core_engine",
+      "name": "Agregador de Métricas de DmEligibilityCheck",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.dm_privacy_gate_rollup_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Bloqueio impede envio",
+        "Modo apenas seguidores encaminha desconhecidos para pedidos"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/dmPrivacyGateRollupCoreEngineRollup.service.ts",
+      "testFile": "tests/dm-privacy-gate-rollup-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.dm_privacy_gate_rollup_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de DmEligibilityCheck",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.dm_privacy_gate_rollup_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.dm_privacy_gate_rollup_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.dm_privacy_gate_rollup_core_engine.core_engine"
+      ],
+      "entryPoint": "src/dmPrivacyGateRollupCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/dm-privacy-gate-rollup-core-engine.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.story_ring_window",
+  "name": "Janela Temporal de Estados e Destaques",
+  "description": "Controla expiração de 24 horas, ordem de visualização não lida e deduplicação de estados ativos.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-16T21:30:49.387Z",
+  "features": [
+    {
+      "feature_key": "feed.story_ring_window.core_engine",
+      "name": "Controlador de Quotas de StoryWindowEntry",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.story_ring_window",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Estados expiram após 86400s",
+        "Autores com itens não vistos precedem itens já visualizados"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/storyRingWindowQuota.service.ts",
+      "testFile": "tests/story-ring-window.test.ts"
+    },
+    {
+      "feature_key": "feed.story_ring_window.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de StoryWindowEntry",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.story_ring_window",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.story_ring_window)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.story_ring_window.core_engine"
+      ],
+      "entryPoint": "src/storyRingWindowBatchAudit.service.ts",
+      "testFile": "tests/story-ring-window.test.ts"
+    }
+  ]
+}

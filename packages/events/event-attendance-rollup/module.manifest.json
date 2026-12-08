@@ -1,0 +1,49 @@
+{
+  "module_key": "events.event_attendance_rollup",
+  "name": "Agregador de Presenças e Lotação de Eventos",
+  "description": "Calcula confirmações válidas, lista de espera e taxa de ocupação real de eventos comunitários.",
+  "domain": "events",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 88,
+  "createdAt": "2026-11-16T21:31:55.906Z",
+  "features": [
+    {
+      "feature_key": "events.event_attendance_rollup.core_engine",
+      "name": "Agregador de Métricas de EventAttendanceSnapshot",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para events.",
+      "domain": "events",
+      "supabaseDomain": "social",
+      "module_key": "events.event_attendance_rollup",
+      "status": "active",
+      "priority": 88,
+      "acceptance_criteria": [
+        "Confirmados nunca ultrapassam lotação física configurada",
+        "Check-in validado não excede confirmados"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/eventAttendanceRollupRollup.service.ts",
+      "testFile": "tests/event-attendance-rollup.test.ts"
+    },
+    {
+      "feature_key": "events.event_attendance_rollup.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de EventAttendanceSnapshot",
+      "description": "Processa conjuntos de registos de events, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "events",
+      "supabaseDomain": "social",
+      "module_key": "events.event_attendance_rollup",
+      "status": "active",
+      "priority": 86,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (events.event_attendance_rollup)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "events.event_attendance_rollup.core_engine"
+      ],
+      "entryPoint": "src/eventAttendanceRollupBatchAudit.service.ts",
+      "testFile": "tests/event-attendance-rollup.test.ts"
+    }
+  ]
+}

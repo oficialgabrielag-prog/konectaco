@@ -1,0 +1,49 @@
+{
+  "module_key": "moderation.appeal_sla_tracker_ranking_core_engine",
+  "name": "Controlador de Prazo de Recursos de Moderação — Pontuação e Prioridade (Núcleo Base)",
+  "description": "Pontuação determinística baseada em sinais reais para controlador de prazo de recursos de moderação no domínio moderation.",
+  "domain": "moderation",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-17T04:23:33.766Z",
+  "features": [
+    {
+      "feature_key": "moderation.appeal_sla_tracker_ranking_core_engine.core_engine",
+      "name": "Motor de Pontuação de ModerationAppealTicket",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para moderation.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.appeal_sla_tracker_ranking_core_engine",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Marca overdue quando ultrapassa slaHours",
+        "Encerramento limpa fila pendente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/appealSlaTrackerRankingCoreEngineScorer.service.ts",
+      "testFile": "tests/appeal-sla-tracker-ranking-core-engine.test.ts"
+    },
+    {
+      "feature_key": "moderation.appeal_sla_tracker_ranking_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ModerationAppealTicket",
+      "description": "Processa conjuntos de registos de moderation, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.appeal_sla_tracker_ranking_core_engine",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (moderation.appeal_sla_tracker_ranking_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "moderation.appeal_sla_tracker_ranking_core_engine.core_engine"
+      ],
+      "entryPoint": "src/appealSlaTrackerRankingCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/appeal-sla-tracker-ranking-core-engine.test.ts"
+    }
+  ]
+}

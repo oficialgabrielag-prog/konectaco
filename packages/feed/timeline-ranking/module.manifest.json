@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.timeline_ranking",
+  "name": "Motor de Ordenação Cronológica e Afinidade",
+  "description": "Calcula relevância de publicações no feed respeitando recência, afinidade de comunidade e diversidade de autores.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:30:17.213Z",
+  "features": [
+    {
+      "feature_key": "feed.timeline_ranking.core_engine",
+      "name": "Motor de Pontuação de TimelinePostCandidate",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.timeline_ranking",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Pontuação base decai exponencialmente após 24h",
+        "Autor repetido consecutivo recebe fator de diversificação"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/timelineRankingScorer.service.ts",
+      "testFile": "tests/timeline-ranking.test.ts"
+    },
+    {
+      "feature_key": "feed.timeline_ranking.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de TimelinePostCandidate",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.timeline_ranking",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.timeline_ranking)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.timeline_ranking.core_engine"
+      ],
+      "entryPoint": "src/timelineRankingBatchAudit.service.ts",
+      "testFile": "tests/timeline-ranking.test.ts"
+    }
+  ]
+}

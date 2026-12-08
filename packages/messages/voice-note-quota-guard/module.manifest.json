@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.voice_note_quota_guard",
+  "name": "Controlo de Quotas de Notas de Voz e Anexos",
+  "description": "Limita rajadas de mensagens multimédia e valida duração máxima de notas de voz em conversas.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 90,
+  "createdAt": "2026-11-16T21:31:55.904Z",
+  "features": [
+    {
+      "feature_key": "messages.voice_note_quota_guard.core_engine",
+      "name": "Controlador de Quotas de VoiceMessageQuota",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.voice_note_quota_guard",
+      "status": "active",
+      "priority": 90,
+      "acceptance_criteria": [
+        "Notas de voz limitadas a 300 segundos",
+        "Respeita janela de envio por conversa"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/voiceNoteQuotaGuardQuota.service.ts",
+      "testFile": "tests/voice-note-quota-guard.test.ts"
+    },
+    {
+      "feature_key": "messages.voice_note_quota_guard.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de VoiceMessageQuota",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.voice_note_quota_guard",
+      "status": "active",
+      "priority": 88,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.voice_note_quota_guard)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.voice_note_quota_guard.core_engine"
+      ],
+      "entryPoint": "src/voiceNoteQuotaGuardBatchAudit.service.ts",
+      "testFile": "tests/voice-note-quota-guard.test.ts"
+    }
+  ]
+}

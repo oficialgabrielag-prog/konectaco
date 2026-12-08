@@ -1,0 +1,49 @@
+{
+  "module_key": "ai.ai_moderation_router",
+  "name": "Roteador de Confiança para Moderação Assistida por IA",
+  "description": "Classifica respostas de modelos Gemini em aprovação automática, revisão humana ou bloqueio preventivo.",
+  "domain": "ai",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 90,
+  "createdAt": "2026-11-16T21:31:55.905Z",
+  "features": [
+    {
+      "feature_key": "ai.ai_moderation_router.core_engine",
+      "name": "Matriz de Políticas de AiModerationDecision",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em ai.",
+      "domain": "ai",
+      "supabaseDomain": "ai",
+      "module_key": "ai.ai_moderation_router",
+      "status": "active",
+      "priority": 90,
+      "acceptance_criteria": [
+        "Baixa confiança encaminha sempre para revisão humana",
+        "Override humano prevalece sobre score automático"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/aiModerationRouterPolicy.service.ts",
+      "testFile": "tests/ai-moderation-router.test.ts"
+    },
+    {
+      "feature_key": "ai.ai_moderation_router.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de AiModerationDecision",
+      "description": "Processa conjuntos de registos de ai, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "ai",
+      "supabaseDomain": "ai",
+      "module_key": "ai.ai_moderation_router",
+      "status": "active",
+      "priority": 88,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (ai.ai_moderation_router)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "ai.ai_moderation_router.core_engine"
+      ],
+      "entryPoint": "src/aiModerationRouterBatchAudit.service.ts",
+      "testFile": "tests/ai-moderation-router.test.ts"
+    }
+  ]
+}

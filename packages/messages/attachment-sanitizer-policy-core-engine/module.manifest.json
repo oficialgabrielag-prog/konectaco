@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.attachment_sanitizer_policy_core_engine",
+  "name": "Guardião de Anexos de Conversa — Políticas de Acesso (Núcleo Base)",
+  "description": "Matriz de permissões e privacidade verificável para guardião de anexos de conversa no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:24.892Z",
+  "features": [
+    {
+      "feature_key": "messages.attachment_sanitizer_policy_core_engine.core_engine",
+      "name": "Matriz de Políticas de ChatAttachmentMeta",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.attachment_sanitizer_policy_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Bloqueia executáveis e scripts",
+        "Exige URL HTTPS Cloudinary ou storage verificado"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/attachmentSanitizerPolicyCoreEnginePolicy.service.ts",
+      "testFile": "tests/attachment-sanitizer-policy-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.attachment_sanitizer_policy_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ChatAttachmentMeta",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.attachment_sanitizer_policy_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.attachment_sanitizer_policy_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.attachment_sanitizer_policy_core_engine.core_engine"
+      ],
+      "entryPoint": "src/attachmentSanitizerPolicyCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/attachment-sanitizer-policy-core-engine.test.ts"
+    }
+  ]
+}

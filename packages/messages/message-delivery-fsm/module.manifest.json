@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.message_delivery_fsm",
+  "name": "Máquina de Estados de Entrega e Leitura de Mensagens",
+  "description": "Garante progressão monotónica de estados de mensagem: enviada, entregue e lida em tempo real.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:30:49.387Z",
+  "features": [
+    {
+      "feature_key": "messages.message_delivery_fsm.core_engine",
+      "name": "Máquina de Estados de MessageReceiptState",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.message_delivery_fsm",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Estado read nunca retrocede para delivered ou sent",
+        "Apenas remetente ou moderador pode marcar deleted"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/messageDeliveryFsmStateMachine.service.ts",
+      "testFile": "tests/message-delivery-fsm.test.ts"
+    },
+    {
+      "feature_key": "messages.message_delivery_fsm.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de MessageReceiptState",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.message_delivery_fsm",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.message_delivery_fsm)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.message_delivery_fsm.core_engine"
+      ],
+      "entryPoint": "src/messageDeliveryFsmBatchAudit.service.ts",
+      "testFile": "tests/message-delivery-fsm.test.ts"
+    }
+  ]
+}

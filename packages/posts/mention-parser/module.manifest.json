@@ -1,0 +1,28 @@
+{
+  "module_key": "posts.mention_parser",
+  "name": "Extrator de Menções e Hashtags",
+  "description": "Analisador determinístico de @menções e #hashtags em publicações e comentários.",
+  "domain": "posts",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T21:08:42.188Z",
+  "features": [
+    {
+      "feature_key": "posts.mention_and_hashtag_extractor",
+      "name": "Extração Única de @Menções e #Hashtags",
+      "description": "Identifica utilizadores mencionados e tópicos em texto normalizando em minúsculas sem duplicados.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.mention_parser",
+      "status": "active",
+      "acceptance_criteria": [
+        "Extrair menções únicas ignorando pontuação adjacente",
+        "Extrair hashtags válidas e limitar a 20 por publicação"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/mentionParser.service.ts",
+      "testFile": "tests/mentionParser.test.ts"
+    }
+  ]
+}

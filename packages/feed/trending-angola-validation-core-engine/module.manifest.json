@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.trending_angola_validation_core_engine",
+  "name": "Tendências Locais Angola — Validação Estrita (Núcleo Base)",
+  "description": "Validação estrutural e rejeição segura de entradas inválidas para tendências locais angola no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:06.857Z",
+  "features": [
+    {
+      "feature_key": "feed.trending_angola_validation_core_engine.core_engine",
+      "name": "Validação Estrita de TrendingTopicWindow",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.trending_angola_validation_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Exige mínimo de autores únicos para evitar spam",
+        "Pondera velocidade recente sobre acumulado antigo"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/trendingAngolaValidationCoreEngineValidator.service.ts",
+      "testFile": "tests/trending-angola-validation-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.trending_angola_validation_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de TrendingTopicWindow",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.trending_angola_validation_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.trending_angola_validation_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.trending_angola_validation_core_engine.core_engine"
+      ],
+      "entryPoint": "src/trendingAngolaValidationCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/trending-angola-validation-core-engine.test.ts"
+    }
+  ]
+}

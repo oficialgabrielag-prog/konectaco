@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.typing_presence_window_policy_core_engine",
+  "name": "Janela de Estado A Escrever — Políticas de Acesso (Núcleo Base)",
+  "description": "Matriz de permissões e privacidade verificável para janela de estado a escrever no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:15.965Z",
+  "features": [
+    {
+      "feature_key": "messages.typing_presence_window_policy_core_engine.core_engine",
+      "name": "Matriz de Políticas de TypingPresenceEntry",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.typing_presence_window_policy_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Indicador expira automaticamente após 5 segundos",
+        "Ignora eventos expirados"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/typingPresenceWindowPolicyCoreEnginePolicy.service.ts",
+      "testFile": "tests/typing-presence-window-policy-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.typing_presence_window_policy_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de TypingPresenceEntry",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.typing_presence_window_policy_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.typing_presence_window_policy_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.typing_presence_window_policy_core_engine.core_engine"
+      ],
+      "entryPoint": "src/typingPresenceWindowPolicyCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/typing-presence-window-policy-core-engine.test.ts"
+    }
+  ]
+}

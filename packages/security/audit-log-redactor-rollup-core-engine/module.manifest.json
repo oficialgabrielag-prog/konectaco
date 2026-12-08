@@ -1,0 +1,49 @@
+{
+  "module_key": "security.audit_log_redactor_rollup_core_engine",
+  "name": "Redator de Segredos em Registos Técnicos — Agregação de Métricas (Núcleo Base)",
+  "description": "Consolidação matemática de contadores reais para redator de segredos em registos técnicos no domínio security.",
+  "domain": "security",
+  "supabaseDomain": "security",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-17T04:23:33.754Z",
+  "features": [
+    {
+      "feature_key": "security.audit_log_redactor_rollup_core_engine.core_engine",
+      "name": "Agregador de Métricas de LogRedactionSample",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para security.",
+      "domain": "security",
+      "supabaseDomain": "security",
+      "module_key": "security.audit_log_redactor_rollup_core_engine",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Mascara tokens JWT, chaves API e palavras-passe antes de registar",
+        "Preserva chaves estruturais sem expor segredos"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/auditLogRedactorRollupCoreEngineRollup.service.ts",
+      "testFile": "tests/audit-log-redactor-rollup-core-engine.test.ts"
+    },
+    {
+      "feature_key": "security.audit_log_redactor_rollup_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de LogRedactionSample",
+      "description": "Processa conjuntos de registos de security, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "security",
+      "supabaseDomain": "security",
+      "module_key": "security.audit_log_redactor_rollup_core_engine",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (security.audit_log_redactor_rollup_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "security.audit_log_redactor_rollup_core_engine.core_engine"
+      ],
+      "entryPoint": "src/auditLogRedactorRollupCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/audit-log-redactor-rollup-core-engine.test.ts"
+    }
+  ]
+}

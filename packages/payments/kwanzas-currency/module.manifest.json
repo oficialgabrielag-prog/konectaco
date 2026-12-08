@@ -1,0 +1,29 @@
+{
+  "module_key": "payments.kwanzas_currency",
+  "name": "Motor de Moeda Kwanza (AOA) e IBAN Angola",
+  "description": "Formatação, aritmética exata em cêntimos e validação estrutural de IBAN angolano (AO06) para planos e verificações.",
+  "domain": "payments",
+  "supabaseDomain": "commerce",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T19:13:36.525Z",
+  "features": [
+    {
+      "feature_key": "payments.aoa_currency_engine",
+      "name": "Formatação AOA e Validação IBAN AO06",
+      "description": "Converte valores entre Kwanzas e cêntimos sem erros de ponto flutuante, formata em PT-AO e valida IBAN de Angola.",
+      "domain": "payments",
+      "supabaseDomain": "commerce",
+      "module_key": "payments.kwanzas_currency",
+      "status": "active",
+      "acceptance_criteria": [
+        "Formatar valores positivos em Kwanzas (Kz) de forma determinística",
+        "Converter AOA <-> cêntimos sem perda de precisão decimal",
+        "Validar prefixo AO06 e comprimento de 25 caracteres no IBAN angolano"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/aoaCurrency.service.ts",
+      "testFile": "tests/aoaCurrency.test.ts"
+    }
+  ]
+}

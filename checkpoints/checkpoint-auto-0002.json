@@ -1,0 +1,120 @@
+{
+  "checkpoint": {
+    "version": "2.0.0",
+    "batchNumber": 2,
+    "batchId": "auto-0002",
+    "cursorIndex": 10,
+    "status": "failed",
+    "stopReason": "Erro de verificação no lote",
+    "startedAt": "2026-11-16T21:30:17.203Z",
+    "updatedAt": "2026-11-16T21:30:52.307Z",
+    "totalFiles": 288,
+    "targetFiles": 500000,
+    "percentFilesGoal": 0.0576,
+    "newFilesCreatedLastBatch": 48,
+    "totalNewFilesByEngine": 102,
+    "implementedFeatures": 27,
+    "testedFeatures": 27,
+    "targetFeatures": 1000000,
+    "percentFeaturesGoal": 0.0027,
+    "packagesCompleted": 17,
+    "testsPassed": 20,
+    "testsFailed": 0,
+    "errors": [
+      "packages/messages/tsconfig.json: packages/messages/message-delivery-fsm/src/types.ts(7,3): error TS2300: Duplicate identifier 'status'.\npackages/messages/message-delivery-fsm/src/types.ts(11,3): error TS2300: Duplicate identifier 'status'.\npackages/messages/message-delivery-fsm/src/types.ts(11,3): error TS2717: Subsequent property declarations must have the same type.  Property 'status' must be of type 'MessageReceiptStateState | undefined', but here has type 'string | undefined'.\n",
+      "packages/calls/tsconfig.json: packages/calls/call-webrtc-signaling-fsm/src/types.ts(7,3): error TS2300: Duplicate identifier 'status'.\npackages/calls/call-webrtc-signaling-fsm/src/types.ts(12,3): error TS2300: Duplicate identifier 'status'.\npackages/calls/call-webrtc-signaling-fsm/src/types.ts(12,3): error TS2717: Subsequent property declarations must have the same type.  Property 'status' must be of type 'CallSessionStateState | undefined', but here has type 'string | undefined'.\n"
+    ],
+    "currentCheckpointFile": "checkpoints/checkpoint-auto-0002.json",
+    "supabaseSync": {
+      "attempted": false,
+      "status": "skipped_no_credentials",
+      "modulesSynced": 0,
+      "featuresSynced": 0,
+      "dependenciesSynced": 0,
+      "message": "Sincronização Supabase executada apenas quando ativada com credencial administrativa."
+    },
+    "resourceSnapshot": {
+      "freeMemMb": 2919,
+      "totalMemMb": 4096,
+      "loadAvg1m": 0,
+      "batchDurationMs": 2924
+    }
+  },
+  "verification": {
+    "scope": "batch",
+    "packagesChecked": 5,
+    "passedTestFiles": 5,
+    "failedTestFiles": 0,
+    "passedAssertions": 10,
+    "typecheckPassed": false,
+    "typecheckErrors": [
+      "packages/messages/tsconfig.json: packages/messages/message-delivery-fsm/src/types.ts(7,3): error TS2300: Duplicate identifier 'status'.\npackages/messages/message-delivery-fsm/src/types.ts(11,3): error TS2300: Duplicate identifier 'status'.\npackages/messages/message-delivery-fsm/src/types.ts(11,3): error TS2717: Subsequent property declarations must have the same type.  Property 'status' must be of type 'MessageReceiptStateState | undefined', but here has type 'string | undefined'.\n",
+      "packages/calls/tsconfig.json: packages/calls/call-webrtc-signaling-fsm/src/types.ts(7,3): error TS2300: Duplicate identifier 'status'.\npackages/calls/call-webrtc-signaling-fsm/src/types.ts(12,3): error TS2300: Duplicate identifier 'status'.\npackages/calls/call-webrtc-signaling-fsm/src/types.ts(12,3): error TS2717: Subsequent property declarations must have the same type.  Property 'status' must be of type 'CallSessionStateState | undefined', but here has type 'string | undefined'.\n"
+    ],
+    "securityViolations": [],
+    "durationMs": 2902
+  },
+  "audit": {
+    "timestamp": "2026-11-16T21:30:52.304Z",
+    "totalFiles": 288,
+    "srcFiles": 98,
+    "packageFiles": 151,
+    "testFiles": 23,
+    "scriptFiles": 6,
+    "emptyFiles": [],
+    "duplicateModuleKeys": [],
+    "duplicateFeatureKeys": [],
+    "registeredPackages": 17,
+    "registeredFeatures": 27,
+    "domainCounts": {
+      "accessibility": {
+        "packages": 1,
+        "features": 1
+      },
+      "ai": {
+        "packages": 1,
+        "features": 1
+      },
+      "analytics": {
+        "packages": 1,
+        "features": 1
+      },
+      "calls": {
+        "packages": 1,
+        "features": 2
+      },
+      "feed": {
+        "packages": 3,
+        "features": 5
+      },
+      "messages": {
+        "packages": 1,
+        "features": 2
+      },
+      "moderation": {
+        "packages": 2,
+        "features": 3
+      },
+      "payments": {
+        "packages": 1,
+        "features": 1
+      },
+      "posts": {
+        "packages": 3,
+        "features": 5
+      },
+      "reels": {
+        "packages": 1,
+        "features": 2
+      },
+      "security": {
+        "packages": 1,
+        "features": 2
+      },
+      "social": {
+        "packages": 1,
+        "features": 2
+      }
+    }
+  }
+}

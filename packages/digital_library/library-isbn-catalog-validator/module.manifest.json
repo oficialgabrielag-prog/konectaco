@@ -1,0 +1,49 @@
+{
+  "module_key": "digital_library.library_isbn_catalog_validator",
+  "name": "Validador de Catálogo Bibliográfico e ISBN",
+  "description": "Valida ISBN-10/ISBN-13, idioma, categoria editorial e integridade de ficheiros PDF na Biblioteca Digital.",
+  "domain": "digital_library",
+  "supabaseDomain": "library",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 85,
+  "createdAt": "2026-11-16T21:31:55.909Z",
+  "features": [
+    {
+      "feature_key": "digital_library.library_isbn_catalog_validator.core_engine",
+      "name": "Validação Estrita de DigitalBookEntry",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para digital_library.",
+      "domain": "digital_library",
+      "supabaseDomain": "library",
+      "module_key": "digital_library.library_isbn_catalog_validator",
+      "status": "active",
+      "priority": 85,
+      "acceptance_criteria": [
+        "ISBN-13 deve conter 13 dígitos com dígito verificador válido",
+        "PDF deve apontar para URL HTTPS segura"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/libraryIsbnCatalogValidatorValidator.service.ts",
+      "testFile": "tests/library-isbn-catalog-validator.test.ts"
+    },
+    {
+      "feature_key": "digital_library.library_isbn_catalog_validator.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de DigitalBookEntry",
+      "description": "Processa conjuntos de registos de digital_library, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "digital_library",
+      "supabaseDomain": "library",
+      "module_key": "digital_library.library_isbn_catalog_validator",
+      "status": "active",
+      "priority": 83,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (digital_library.library_isbn_catalog_validator)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "digital_library.library_isbn_catalog_validator.core_engine"
+      ],
+      "entryPoint": "src/libraryIsbnCatalogValidatorBatchAudit.service.ts",
+      "testFile": "tests/library-isbn-catalog-validator.test.ts"
+    }
+  ]
+}

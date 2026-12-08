@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.trending_angola_quota_core_engine",
+  "name": "Tendências Locais Angola — Quotas e Anti-Abuso (Núcleo Base)",
+  "description": "Controlo de capacidade e janela anti-rajada para tendências locais angola no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:06.860Z",
+  "features": [
+    {
+      "feature_key": "feed.trending_angola_quota_core_engine.core_engine",
+      "name": "Controlador de Quotas de TrendingTopicWindow",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.trending_angola_quota_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Exige mínimo de autores únicos para evitar spam",
+        "Pondera velocidade recente sobre acumulado antigo"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/trendingAngolaQuotaCoreEngineQuota.service.ts",
+      "testFile": "tests/trending-angola-quota-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.trending_angola_quota_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de TrendingTopicWindow",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.trending_angola_quota_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.trending_angola_quota_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.trending_angola_quota_core_engine.core_engine"
+      ],
+      "entryPoint": "src/trendingAngolaQuotaCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/trending-angola-quota-core-engine.test.ts"
+    }
+  ]
+}

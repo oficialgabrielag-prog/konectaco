@@ -1,0 +1,49 @@
+{
+  "module_key": "calls.call_webrtc_signaling_fsm",
+  "name": "Controlador de Sessão e Sinalização de Chamadas",
+  "description": "Gere estados de chamada áudio/vídeo WebRTC, toques, aceitação, reconexão e encerramento limpo.",
+  "domain": "calls",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 93,
+  "createdAt": "2026-11-16T21:30:49.390Z",
+  "features": [
+    {
+      "feature_key": "calls.call_webrtc_signaling_fsm.core_engine",
+      "name": "Máquina de Estados de CallSessionState",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de calls.",
+      "domain": "calls",
+      "supabaseDomain": "messaging",
+      "module_key": "calls.call_webrtc_signaling_fsm",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Sessão ended é terminal e imutável",
+        "Transição para missed ocorre apenas a partir de initiating ou ringing"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/callWebrtcSignalingFsmStateMachine.service.ts",
+      "testFile": "tests/call-webrtc-signaling-fsm.test.ts"
+    },
+    {
+      "feature_key": "calls.call_webrtc_signaling_fsm.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de CallSessionState",
+      "description": "Processa conjuntos de registos de calls, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "calls",
+      "supabaseDomain": "messaging",
+      "module_key": "calls.call_webrtc_signaling_fsm",
+      "status": "active",
+      "priority": 91,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (calls.call_webrtc_signaling_fsm)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "calls.call_webrtc_signaling_fsm.core_engine"
+      ],
+      "entryPoint": "src/callWebrtcSignalingFsmBatchAudit.service.ts",
+      "testFile": "tests/call-webrtc-signaling-fsm.test.ts"
+    }
+  ]
+}

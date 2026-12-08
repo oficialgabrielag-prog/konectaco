@@ -1,0 +1,177 @@
+{
+  "checkpoint": {
+    "version": "2.0.0",
+    "batchNumber": 3,
+    "batchId": "auto-0003",
+    "cursorIndex": 30,
+    "status": "running",
+    "startedAt": "2026-11-16T21:30:17.203Z",
+    "updatedAt": "2026-11-16T21:32:06.815Z",
+    "totalFiles": 485,
+    "targetFiles": 500000,
+    "percentFilesGoal": 0.097,
+    "newFilesCreatedLastBatch": 196,
+    "totalNewFilesByEngine": 298,
+    "implementedFeatures": 67,
+    "testedFeatures": 67,
+    "targetFeatures": 1000000,
+    "percentFeaturesGoal": 0.0067,
+    "packagesCompleted": 37,
+    "testsPassed": 60,
+    "testsFailed": 0,
+    "errors": [],
+    "currentCheckpointFile": "checkpoints/checkpoint-auto-0003.json",
+    "supabaseSync": {
+      "attempted": false,
+      "status": "skipped_no_credentials",
+      "modulesSynced": 0,
+      "featuresSynced": 0,
+      "dependenciesSynced": 0,
+      "message": "Sincronização Supabase executada apenas quando ativada com credencial administrativa."
+    },
+    "resourceSnapshot": {
+      "freeMemMb": 2933,
+      "totalMemMb": 4096,
+      "loadAvg1m": 0,
+      "batchDurationMs": 10918
+    }
+  },
+  "verification": {
+    "scope": "batch",
+    "packagesChecked": 20,
+    "passedTestFiles": 20,
+    "failedTestFiles": 0,
+    "passedAssertions": 40,
+    "typecheckPassed": true,
+    "typecheckErrors": [],
+    "securityViolations": [],
+    "durationMs": 10856
+  },
+  "audit": {
+    "timestamp": "2026-11-16T21:32:06.812Z",
+    "totalFiles": 485,
+    "srcFiles": 98,
+    "packageFiles": 347,
+    "testFiles": 43,
+    "scriptFiles": 6,
+    "emptyFiles": [],
+    "duplicateModuleKeys": [],
+    "duplicateFeatureKeys": [],
+    "registeredPackages": 37,
+    "registeredFeatures": 67,
+    "domainCounts": {
+      "accessibility": {
+        "packages": 2,
+        "features": 3
+      },
+      "ai": {
+        "packages": 2,
+        "features": 3
+      },
+      "analytics": {
+        "packages": 1,
+        "features": 1
+      },
+      "auth": {
+        "packages": 1,
+        "features": 2
+      },
+      "book_reader": {
+        "packages": 1,
+        "features": 2
+      },
+      "calls": {
+        "packages": 1,
+        "features": 2
+      },
+      "challenges": {
+        "packages": 1,
+        "features": 2
+      },
+      "commerce": {
+        "packages": 1,
+        "features": 2
+      },
+      "communities": {
+        "packages": 1,
+        "features": 2
+      },
+      "digital_library": {
+        "packages": 1,
+        "features": 2
+      },
+      "events": {
+        "packages": 1,
+        "features": 2
+      },
+      "feed": {
+        "packages": 3,
+        "features": 5
+      },
+      "i18n": {
+        "packages": 1,
+        "features": 2
+      },
+      "infrastructure": {
+        "packages": 1,
+        "features": 2
+      },
+      "integrations": {
+        "packages": 1,
+        "features": 2
+      },
+      "messages": {
+        "packages": 2,
+        "features": 4
+      },
+      "moderation": {
+        "packages": 2,
+        "features": 3
+      },
+      "music": {
+        "packages": 1,
+        "features": 2
+      },
+      "notifications": {
+        "packages": 1,
+        "features": 2
+      },
+      "organizations": {
+        "packages": 1,
+        "features": 2
+      },
+      "payments": {
+        "packages": 1,
+        "features": 1
+      },
+      "posts": {
+        "packages": 3,
+        "features": 5
+      },
+      "profiles": {
+        "packages": 1,
+        "features": 2
+      },
+      "projects": {
+        "packages": 1,
+        "features": 2
+      },
+      "reels": {
+        "packages": 2,
+        "features": 4
+      },
+      "security": {
+        "packages": 1,
+        "features": 2
+      },
+      "social": {
+        "packages": 1,
+        "features": 2
+      },
+      "videos": {
+        "packages": 1,
+        "features": 2
+      }
+    }
+  }
+}

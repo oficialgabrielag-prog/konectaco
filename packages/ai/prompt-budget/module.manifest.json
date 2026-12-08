@@ -1,0 +1,28 @@
+{
+  "module_key": "ai.prompt_budget_guard",
+  "name": "Guarda de Segurança e Custo de Prompts de IA",
+  "description": "Higieniza texto enviado a modelos de IA, estima tokens aproximados e aplica limites de orçamento por pedido.",
+  "domain": "ai",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T21:08:42.202Z",
+  "features": [
+    {
+      "feature_key": "ai.prompt_cost_and_sanitization",
+      "name": "Sanitização e Orçamento de Tokens IA",
+      "description": "Remove caracteres de controlo, trunca entradas excessivas e verifica teto máximo de tokens por chamada.",
+      "domain": "ai",
+      "supabaseDomain": "ai",
+      "module_key": "ai.prompt_budget_guard",
+      "status": "active",
+      "acceptance_criteria": [
+        "Truncar texto ao limite máximo de caracteres definido",
+        "Rejeitar pedidos quando a estimativa de tokens ultrapassar o orçamento máximo"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/promptBudget.service.ts",
+      "testFile": "tests/promptBudget.test.ts"
+    }
+  ]
+}

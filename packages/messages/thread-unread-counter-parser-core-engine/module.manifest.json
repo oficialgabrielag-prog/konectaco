@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.thread_unread_counter_parser_core_engine",
+  "name": "Contador de Mensagens Não Lidas — Normalização e Análise (Núcleo Base)",
+  "description": "Normalização determinística de formato e protocolo para contador de mensagens não lidas no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:15.961Z",
+  "features": [
+    {
+      "feature_key": "messages.thread_unread_counter_parser_core_engine.core_engine",
+      "name": "Normalizador e Analisador de ConversationUnreadState",
+      "description": "Extrai e sanitiza atributos estruturados com segurança em messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.thread_unread_counter_parser_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Mensagens próprias não incrementam não lidas",
+        "Leitura limpa contador atomicamente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/threadUnreadCounterParserCoreEngineParser.service.ts",
+      "testFile": "tests/thread-unread-counter-parser-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.thread_unread_counter_parser_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ConversationUnreadState",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.thread_unread_counter_parser_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.thread_unread_counter_parser_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.thread_unread_counter_parser_core_engine.core_engine"
+      ],
+      "entryPoint": "src/threadUnreadCounterParserCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/thread-unread-counter-parser-core-engine.test.ts"
+    }
+  ]
+}

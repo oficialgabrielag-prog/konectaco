@@ -1,0 +1,49 @@
+{
+  "module_key": "posts.post_attachment_guard",
+  "name": "Validador de Anexos e Metadados de Publicação",
+  "description": "Valida dimensões, formatos MIME Cloudinary, legendas alternativas e limites de galeria em publicações.",
+  "domain": "posts",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 96,
+  "createdAt": "2026-11-16T21:30:17.215Z",
+  "features": [
+    {
+      "feature_key": "posts.post_attachment_guard.core_engine",
+      "name": "Validação Estrita de PostMediaAttachment",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para posts.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.post_attachment_guard",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Apenas URLs HTTPS confiáveis",
+        "Tamanho máximo controlado por tipo de média"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/postAttachmentGuardValidator.service.ts",
+      "testFile": "tests/post-attachment-guard.test.ts"
+    },
+    {
+      "feature_key": "posts.post_attachment_guard.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de PostMediaAttachment",
+      "description": "Processa conjuntos de registos de posts, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.post_attachment_guard",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (posts.post_attachment_guard)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "posts.post_attachment_guard.core_engine"
+      ],
+      "entryPoint": "src/postAttachmentGuardBatchAudit.service.ts",
+      "testFile": "tests/post-attachment-guard.test.ts"
+    }
+  ]
+}

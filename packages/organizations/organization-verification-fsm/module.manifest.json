@@ -1,0 +1,49 @@
+{
+  "module_key": "organizations.organization_verification_fsm",
+  "name": "Ciclo de Verificação Institucional e NIF",
+  "description": "Controla estados de verificação de empresas, igrejas e movimentos desde submissão Didit até selo ativo.",
+  "domain": "organizations",
+  "supabaseDomain": "organizations",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 89,
+  "createdAt": "2026-11-16T21:31:55.906Z",
+  "features": [
+    {
+      "feature_key": "organizations.organization_verification_fsm.core_engine",
+      "name": "Máquina de Estados de OrgVerificationWorkflow",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de organizations.",
+      "domain": "organizations",
+      "supabaseDomain": "organizations",
+      "module_key": "organizations.organization_verification_fsm",
+      "status": "active",
+      "priority": 89,
+      "acceptance_criteria": [
+        "Selo verified exige aprovação Didit e pagamento confirmado",
+        "Rejeição limpa privilégios verificados"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/organizationVerificationFsmStateMachine.service.ts",
+      "testFile": "tests/organization-verification-fsm.test.ts"
+    },
+    {
+      "feature_key": "organizations.organization_verification_fsm.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de OrgVerificationWorkflow",
+      "description": "Processa conjuntos de registos de organizations, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "organizations",
+      "supabaseDomain": "organizations",
+      "module_key": "organizations.organization_verification_fsm",
+      "status": "active",
+      "priority": 87,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (organizations.organization_verification_fsm)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "organizations.organization_verification_fsm.core_engine"
+      ],
+      "entryPoint": "src/organizationVerificationFsmBatchAudit.service.ts",
+      "testFile": "tests/organization-verification-fsm.test.ts"
+    }
+  ]
+}

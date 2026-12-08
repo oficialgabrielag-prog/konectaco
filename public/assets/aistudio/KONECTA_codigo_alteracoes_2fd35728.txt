@@ -1,0 +1,2954 @@
+Atualiza este projeto com o conteúdo do pacote KONECTA anexo, que passa a ser a fonte de verdade.
+Regras:
+1. Substitui/adiciona todos os ficheiros do pacote, preservando os Secrets e variáveis de ambiente já configurados no AI Studio. Não apagues segredos nem os substituas por placeholders.
+2. Lê AI_STUDIO_SYNC.md e aplica os passos. Instala as dependências (inclui @marsidev/react-turnstile).
+3. Não alteres a lógica de Supabase, Didit, R2 nem os URLs de produção (https://konectaangola.online).
+4. Corre npm run lint e npm run build; se houver erros, corrige apenas o necessário e diz-me o que mudaste.
+5. Confirma que /robots.txt e /sitemap.xml são servidos e que Login, Registo e a subscrição de email mostram o Turnstile.
+
+
+===== PATCH (formato diff unificado, base = KONECTA v2_1; linhas "+" são novas, "-" removidas; ficheiros novos aparecem com "--- /dev/null") =====
+
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/.env.example pkg/.env.example
+--- a/.env.example	2026-12-04 13:07:50.000000000 +0100
++++ b/.env.example	2026-12-05 09:08:11.157357326 +0100
+@@ -26,13 +26,20 @@
+ R2_ENDPOINT="https://08421a35d6856d59ffd7a3a13041e637.r2.cloudflarestorage.com"
+ R2_PUBLIC_BASE_URL=""
+ R2_WORKER_URL=""
+-ALLOWED_ORIGINS=""
++ALLOWED_ORIGINS="https://konectaangola.online,https://www.konectaangola.online"
+ 
+ # OpenAI Moderation API (Configurada nos Secrets da Edge Function do Supabase; opcional aqui para fallback Node)
+ OPENAI_API_KEY=""
+ 
++# Web Push (public key may be exposed to the browser; private key stays in Supabase Edge Function Secrets)
++VITE_VAPID_PUBLIC_KEY=""
++VAPID_PUBLIC_KEY=""
++VAPID_PRIVATE_KEY=""
++VAPID_SUBJECT="mailto:suporte@konectaangola.online"
++PUSH_WEBHOOK_SECRET=""
++
+ # Vite Frontend API Base URL
+-VITE_API_URL="http://localhost:3000"
++VITE_API_URL="" # API usa o mesmo domínio em produção; definir apenas para ambiente separado.
+ 
+ # Didit LIVE Identity (KYC) & Corporate (KYB) Verification
+ AMBIENTE="LIVE"
+@@ -47,4 +54,11 @@
+ DIDIT_WEBHOOK_SECRET=""
+ 
+ # Platform Base URL
+-APP_BASE_URL="https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app"
++APP_BASE_URL="https://konectaangola.online"
++PUBLIC_APP_URL="https://konectaangola.online"
++
++# Cloudflare Turnstile public site key
++VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGgUz0p-NMolDnFR
++
++# Cloudflare Turnstile secret key (server only; never use VITE_ prefix)
++TURNSTILE_SECRET_KEY=replace_with_cloudflare_turnstile_secret
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/.env.production pkg/.env.production
+--- a/.env.production	1970-01-01 01:00:00.000000000 +0100
++++ b/.env.production	2026-12-05 09:08:11.157386326 +0100
+@@ -0,0 +1,2 @@
++# Chave pública VAPID (não é segredo; a chave privada permanece apenas no Supabase)
++VITE_VAPID_PUBLIC_KEY=BOYkIVZ12rojnCuGgSs88oQVHQlvLrrDQ2TxmTbrev1dxhwCppKuQJL901ZcSmaKjginRvNHtGlGjiQJ-ebhGFg
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/cloudflare/r2-worker/worker.ts pkg/cloudflare/r2-worker/worker.ts
+--- a/cloudflare/r2-worker/worker.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/cloudflare/r2-worker/worker.ts	2026-12-05 09:08:11.218631190 +0100
+@@ -90,6 +90,8 @@
+ };
+ 
+ const DEFAULT_ALLOWED_ORIGINS = [
++  'https://konectaangola.online',
++  'https://www.konectaangola.online',
+   'https://appectaangola.com',
+   'https://www.konectaangola.com',
+   'https://konectaao.netlify.app/',
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/cloudflare/r2-worker/wrangler.toml pkg/cloudflare/r2-worker/wrangler.toml
+--- a/cloudflare/r2-worker/wrangler.toml	2026-12-04 13:07:50.000000000 +0100
++++ b/cloudflare/r2-worker/wrangler.toml	2026-12-05 09:08:11.218758929 +0100
+@@ -8,8 +8,9 @@
+ 
+ [vars]
+ SUPABASE_URL = "https://rrczdshxyuamtomuswmv.supabase.co"
+-ALLOWED_ORIGINS = "https://konectaangola.com,https://www.konectaangola.com,https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app,http://localhost:3000"
+-# Defina PUBLIC_BASE_URL com o domínio personalizado do R2/Worker (ex.: https://media.konectaangola.com)
++ALLOWED_ORIGINS = "https://konectaangola.online,https://www.konectaangola.online,https://konectaangola.com,https://www.konectaangola.com,http://localhost:3000"
++# Depois de publicar, defina PUBLIC_BASE_URL com o domínio público de media.
++# O domínio principal oficial é https://konectaangola.online.
+ # Segredos obrigatórios via `wrangler secret put`:
+ #   wrangler secret put SUPABASE_ANON_KEY
+ #   wrangler secret put UPLOAD_TOKEN_SECRET
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/index.html pkg/index.html
+--- a/index.html	2026-12-04 13:07:50.000000000 +0100
++++ b/index.html	2026-12-05 09:08:11.157076167 +0100
+@@ -12,13 +12,13 @@
+     <meta property="og:title" content="KONECTA — Ideias que unem. Pessoas que realizam." />
+     <meta property="og:description" content="Plataforma de inovação, desafios, projetos e comunidade em Angola." />
+     <meta property="og:type" content="website" />
+-    <link rel="canonical" href="https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app" />
+-    <meta property="og:url" content="https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app" />
+-    <meta property="og:image" content="https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app/og-image.png" />
++    <link rel="canonical" href="https://konectaangola.online" />
++    <meta property="og:url" content="https://konectaangola.online" />
++    <meta property="og:image" content="https://konectaangola.online/og-image.png" />
+     <meta name="twitter:card" content="summary_large_image" />
+     <meta name="twitter:title" content="KONECTA — Ideias que unem. Pessoas que realizam." />
+     <meta name="twitter:description" content="Plataforma de inovação, desafios, projetos e comunidade em Angola." />
+-    <meta name="twitter:image" content="https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app/og-image.png" />
++    <meta name="twitter:image" content="https://konectaangola.online/og-image.png" />
+     <meta name="theme-color" content="#102D57" />
+     <meta name="msapplication-TileColor" content="#102D57" />
+     <meta name="mobile-web-app-capable" content="yes" />
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/package.json pkg/package.json
+--- a/package.json	2026-12-04 13:07:50.000000000 +0100
++++ b/package.json	2026-12-05 09:08:11.157177273 +0100
+@@ -31,7 +31,8 @@
+     "react-router-dom": "^7.18.5",
+     "recharts": "^3.11.0",
+     "vite": "^8.3.0",
+-    "workbox-precaching": "^7.4.1"
++    "workbox-precaching": "^7.4.1",
++    "@marsidev/react-turnstile": "^1.4.0"
+   },
+   "devDependencies": {
+     "@types/express": "^4.17.21",
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/public/robots.txt pkg/public/robots.txt
+--- a/public/robots.txt	1970-01-01 01:00:00.000000000 +0100
++++ b/public/robots.txt	2026-12-05 09:08:11.164939009 +0100
+@@ -0,0 +1,14 @@
++User-agent: *
++Allow: /
++Disallow: /admin
++Disallow: /dashboard
++Disallow: /messages
++Disallow: /notifications
++Disallow: /settings
++Disallow: /profile
++Disallow: /login
++Disallow: /register
++Disallow: /create
++Disallow: /verification
++
++Sitemap: https://konectaangola.online/sitemap.xml
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/public/sitemap.xml pkg/public/sitemap.xml
+--- a/public/sitemap.xml	1970-01-01 01:00:00.000000000 +0100
++++ b/public/sitemap.xml	2026-12-05 09:08:11.164923034 +0100
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
++  <url>
++    <loc>https://konectaangola.online/</loc>
++    <changefreq>daily</changefreq>
++    <priority>1.0</priority>
++  </url>
++  <url>
++    <loc>https://konectaangola.online/organizations</loc>
++    <changefreq>weekly</changefreq>
++    <priority>0.7</priority>
++  </url>
++  <url>
++    <loc>https://konectaangola.online/privacy</loc>
++    <changefreq>yearly</changefreq>
++    <priority>0.3</priority>
++  </url>
++</urlset>
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/server.ts pkg/server.ts
+--- a/server.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/server.ts	2026-12-05 09:08:11.157256341 +0100
+@@ -110,7 +110,7 @@
+   (process.env.SHARED_APP_URL && !process.env.SHARED_APP_URL.includes('ais-dev-') ? process.env.SHARED_APP_URL : '') ||
+   (process.env.APP_BASE_URL && !process.env.APP_BASE_URL.includes('verify.didit.me') && !process.env.APP_BASE_URL.includes('ais-dev-') ? process.env.APP_BASE_URL : '') ||
+   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
+-  'https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app'
++  'https://konectaangola.online'
+ ).replace(/\/+$/, '');
+ const OFFICIAL_PLATFORM_LINK = APP_BASE_URL;
+ const SUPABASE_ANON_KEY =
+@@ -639,6 +639,24 @@
+   return res.status(400).json({ error: 'targetType inválido: utilize "profile" (KYC) ou "organization" (KYB).' });
+ });
+ 
++async function verifyKonectaTurnstile(token: string, req: any): Promise<boolean> {
++  const secret = process.env.TURNSTILE_SECRET_KEY;
++  if (!secret || !token) return false;
++  try {
++    const form = new URLSearchParams({ secret, response: token });
++    const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
++    if (forwarded) form.set("remoteip", forwarded);
++    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
++      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form,
++    });
++    if (!response.ok) return false;
++    const result: any = await response.json();
++    return result.success === true && ["konectaangola.online", "www.konectaangola.online", "localhost", "127.0.0.1"].includes(String(result.hostname || ""));
++  } catch {
++    return false;
++  }
++}
++
+ // -------------------------------------------------------------
+ // 4. CONFIRM PAYMENT FOR VERIFICATION REQUEST
+ // Route: POST /api/verification/confirm-payment
+@@ -650,7 +668,10 @@
+       return res.status(401).json({ error: 'Autenticação necessária para confirmar pagamento.' });
+     }
+ 
+-    const { requestId, targetType, paymentMethod, phoneNumber } = req.body || {};
++    const { requestId, targetType, paymentMethod, phoneNumber, turnstileToken } = req.body || {};
++    if (!(await verifyKonectaTurnstile(String(turnstileToken || ''), req))) {
++      return res.status(403).json({ error: 'Verificação de segurança inválida ou expirada. Tenta novamente.' });
++    }
+     if (targetType !== 'profile' && targetType !== 'organization') {
+       return res.status(400).json({ error: 'targetType inválido.' });
+     }
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/App.tsx pkg/src/App.tsx
+--- a/src/App.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/App.tsx	2026-12-05 09:08:11.157756583 +0100
+@@ -119,6 +119,26 @@
+   const [headerVisible, setHeaderVisible] = useState(true);
+   const lastScrollYRef = useRef(0);
+ 
++  // Resultado da confirmação de email (redirecionamento da função email-confirm).
++  useEffect(() => {
++    try {
++      const url = new URL(window.location.href);
++      const flag = url.searchParams.get('email_confirmed');
++      if (flag === null) return;
++      showToast(
++        flag === '1'
++          ? 'Subscrição confirmada. Obrigado!'
++          : 'Link de confirmação inválido ou expirado. Pede um novo.',
++        flag === '1' ? 'success' : 'error'
++      );
++      url.searchParams.delete('email_confirmed');
++      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
++    } catch {
++      /* ignorar */
++    }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, []);
++
+   useEffect(() => {
+     const handleScroll = () => {
+       const currentScrollY = window.scrollY;
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/CommentsScreen.tsx pkg/src/components/CommentsScreen.tsx
+--- a/src/components/CommentsScreen.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/CommentsScreen.tsx	2026-12-05 09:08:11.161612133 +0100
+@@ -66,7 +66,8 @@
+   onLikeComment,
+   onDeleteComment,
+   onSelectUser,
+-  onMention
++  onMention,
++  readOnly = false
+ }: {
+   post?: CommentsPostContext;
+   currentUser?: any;
+@@ -81,6 +82,7 @@
+   onDeleteComment?: any;
+   onSelectUser?: (userId: string) => void;
+   onMention?: (user: MentionUser) => void;
++  readOnly?: boolean;
+ }) {
+   const [message, setMessage] = useState("");
+   const [replyTo, setReplyTo] = useState<any>(null);
+@@ -182,12 +184,12 @@
+     setOpenMenuId(null);
+   };
+ 
+-  const renderComment = (comment: CommentThreadItem, isReply = false, parentCommentId?: string) => {
++  const renderComment = (comment: CommentThreadItem, isReply = false): React.ReactNode => {
+     const replies = comment.replies || [];
+     const expanded = expandedReplies[comment.id];
+     const isMenuOpen = openMenuId === comment.id;
+     const isOwn = Boolean(currentUser?.id && comment.user_id === currentUser.id);
+-    const replyTargetId = parentCommentId || comment.id;
++    const replyTargetId = comment.id;
+     const isLiked = comment.is_liked || comment.liked_by_me;
+     const likesCount = comment.likes_count || 0;
+     const commentText = comment.text || comment.content || "";
+@@ -275,7 +277,7 @@
+               <span>Adoro {likesCount}</span>
+             </button>
+ 
+-            {!isReply && (
++            {!readOnly && (
+               <button onClick={() => setReplyTo({ id: comment.id, user_name: comment.user_name })}>
+                 Responder
+               </button>
+@@ -294,7 +296,7 @@
+ 
+               {expanded && (
+                 <div className="replies-container">
+-                  {replies.map((reply: any) => renderComment(reply, true, comment.id))}
++                  {replies.map((reply: any) => renderComment(reply, true))}
+                 </div>
+               )}
+             </>
+@@ -676,7 +678,12 @@
+ 
+       {/* CAMPO DE COMENTÁRIO */}
+       <div className="comment-composer">
+-
++        {readOnly ? (
++          <p className="text-center text-sm text-[#7B8493] py-3">
++            Este vídeo está a aguardar aprovação. Poderás comentar depois de ser publicado.
++          </p>
++        ) : (
++        <>
+         {replyTo && (
+           <div className="reply-indicator">
+             <span>
+@@ -746,6 +753,8 @@
+             ))}
+           </div>
+         )}
++        </>
++        )}
+       </div>
+     </div>
+   );
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/EmailSubscribeForm.tsx pkg/src/components/EmailSubscribeForm.tsx
+--- a/src/components/EmailSubscribeForm.tsx	1970-01-01 01:00:00.000000000 +0100
++++ b/src/components/EmailSubscribeForm.tsx	2026-12-05 09:08:11.162657892 +0100
+@@ -0,0 +1,97 @@
++import React, { useId, useState } from 'react';
++import { Mail } from 'lucide-react';
++import { supabase } from '../lib/supabaseClient';
++import { useUI } from '../context/UIContext';
++import { KonectaTurnstile } from './KonectaTurnstile';
++
++/**
++ * Passo 1 do double opt-in: envia o email para a função `email-subscribe`,
++ * que guarda a subscrição como "pending" e envia o link de confirmação.
++ */
++export const EmailSubscribeForm: React.FC<{ variant?: 'footer' | 'featured' }> = ({ variant = 'footer' }) => {
++  const { showToast } = useUI();
++  const inputId = useId();
++  const [email, setEmail] = useState('');
++  const [consent, setConsent] = useState(false);
++  const [loading, setLoading] = useState(false);
++  const [sent, setSent] = useState(false);
++  const [captchaToken, setCaptchaToken] = useState('');
++  const [captchaResetKey, setCaptchaResetKey] = useState(0);
++
++  const handleSubmit = async (e: React.FormEvent) => {
++    e.preventDefault();
++    const clean = email.trim();
++    if (!clean || loading) return;
++    if (!captchaToken) { showToast('Conclui a verificação de segurança para subscrever.', 'info'); return; }
++    if (!consent) {
++      showToast('Aceita receber emails da KONECTA para continuares.', 'info');
++      return;
++    }
++
++    setLoading(true);
++    try {
++      const { data, error } = await supabase.functions.invoke('email-subscribe', {
++        body: { email: clean, consent: true, consent_source: variant, turnstileToken: captchaToken },
++      });
++      if (error) throw error;
++      if (data?.error) throw new Error(data.error);
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
++      setSent(true);
++      setEmail('');
++      showToast('Enviámos um link de confirmação para o teu email.', 'success');
++    } catch (err: any) {
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
++      showToast(err?.message || 'Não foi possível subscrever agora.', 'error');
++    } finally {
++      setLoading(false);
++    }
++  };
++
++  if (sent) {
++    return (
++      <p className={`${variant === 'featured' ? 'text-sm' : 'text-xs'} text-[#25623F] flex items-center gap-1.5`} role="status">
++        <Mail size={13} className="text-[#1877F2] shrink-0" />
++        Verifica o teu email e clica no link para confirmar a subscrição.
++      </p>
++    );
++  }
++
++  return (
++    <form onSubmit={handleSubmit} className={`flex flex-col gap-2 w-full ${variant === 'featured' ? 'max-w-none' : 'lg:max-w-md'}`}>
++      <div className="flex items-center gap-2">
++        <label htmlFor={inputId} className="sr-only">
++          Email para novidades da KONECTA
++        </label>
++        <input
++          id={inputId}
++          type="email"
++          required
++          autoComplete="email"
++          value={email}
++          onChange={(e) => setEmail(e.target.value)}
++          placeholder="O teu email para novidades"
++          className={`flex-1 min-w-0 ${variant === 'featured' ? 'h-11 px-3.5 text-sm' : 'h-9 px-3 text-xs'} rounded-lg border border-[#D7E0ED] bg-white text-[#1C1E21] focus:outline-none focus:border-[#1877F2]` }
++        />
++        <button
++          type="submit"
++          disabled={loading || !captchaToken}
++          className={`${variant === 'featured' ? 'h-11 px-5 text-sm' : 'h-9 px-4 text-xs'} rounded-lg bg-[#1877F2] text-white font-semibold disabled:opacity-60 whitespace-nowrap` }
++        >
++          {loading ? 'A enviar…' : 'Subscrever'}
++        </button>
++      </div>
++      <KonectaTurnstile resetKey={captchaResetKey} onToken={setCaptchaToken} />
++      <label className={`flex items-start gap-2 ${variant === 'featured' ? 'text-xs' : 'text-[11px]'} text-[#65676B] cursor-pointer`}>
++        <input
++          type="checkbox"
++          checked={consent}
++          onChange={(e) => setConsent(e.target.checked)}
++          className="mt-0.5 shrink-0"
++        />
++        <span>Aceito receber emails da KONECTA e posso cancelar a qualquer momento.</span>
++      </label>
++    </form>
++  );
++};
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/Footer.tsx pkg/src/components/Footer.tsx
+--- a/src/components/Footer.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/Footer.tsx	2026-12-05 09:08:11.162079368 +0100
+@@ -1,5 +1,5 @@
+ import React, { useEffect, useRef, useState } from 'react';
+-import { Copy, ExternalLink, Globe, PinOff, Megaphone, Music, Pause } from 'lucide-react';
++import { Copy, ExternalLink, Globe, PinOff, Megaphone, Music, Pause, ArrowUp, ArrowUpRight, Compass, BookOpen, CreditCard, ShieldCheck, HelpCircle, Download, Home, Video, Sparkles, MessageCircle, Mail } from 'lucide-react';
+ import { PWAInstallButton } from './PWAComponents';
+ import { KonectaCompanyPlatforms } from './KonectaCompanyPlatforms';
+ import { RealContentMediaPreview } from './RealContentMediaPreview';
+@@ -10,6 +10,7 @@
+ import { getPublicAppUrl } from '../lib/share';
+ import { globalPlayback } from '../lib/globalPlaybackManager';
+ import { openMusicFullscreen } from './MusicFullscreenModal';
++import { EmailSubscribeForm } from './EmailSubscribeForm';
+ 
+ export const Footer: React.FC<{ onNavigateTab?: (tab: string) => void }> = ({ onNavigateTab }) => {
+   const { showToast } = useUI();
+@@ -288,8 +289,43 @@
+     </div>
+   );
+ 
++  const footerGroups = [
++    {
++      title: 'Explorar',
++      links: [
++        { label: 'Início', tab: 'home', icon: Home },
++        { label: 'Explorar pessoas', tab: 'explore', icon: Compass },
++        { label: 'Vídeos', tab: 'videos', icon: Video },
++        { label: 'Destaques', tab: 'highlights', icon: Sparkles },
++        { label: 'Biblioteca digital', tab: 'library', icon: BookOpen },
++      ],
++    },
++    {
++      title: 'Serviços',
++      links: [
++        { label: 'Planos & subscrições', tab: 'plans', icon: CreditCard },
++        { label: 'Selo oficial', tab: 'verification', icon: ShieldCheck },
++        { label: 'Instalar aplicação', tab: 'download-app', icon: Download },
++      ],
++    },
++    {
++      title: 'Ajuda & confiança',
++      links: [
++        { label: 'Centro de ajuda', tab: 'help', icon: HelpCircle },
++        { label: 'Termos & políticas', tab: 'policy-center', icon: ShieldCheck },
++        { label: 'Configurações', tab: 'settings', icon: Globe },
++      ],
++    },
++  ];
++
++  const navigateFooter = (tab: string) => {
++    if (!onNavigateTab) return;
++    onNavigateTab(tab);
++    window.scrollTo({ top: 0, behavior: 'smooth' });
++  };
++
+   return (
+-    <footer className="bg-white text-[#1C1E21] border-t border-[#E4E6EB] pb-20 lg:pb-8 overflow-hidden">
++    <footer className="relative overflow-hidden bg-[#071A36] text-white pb-24 lg:pb-8">
+       <audio
+         ref={audioRef}
+         preload="none"
+@@ -299,32 +335,28 @@
+         }}
+       />
+ 
+-      {/* Faixa contínua horizontal da direita para a esquerda */}
+-      <div className="konecta-ticker border-b border-[#0B2A61]">
+-        <div className="max-w-[1720px] mx-auto px-3 sm:px-5 space-y-2">
++      {/* Destaques e atalhos da plataforma */}
++      <div className="konecta-ticker border-b border-white/10">
++        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 space-y-2">
+           <div className="flex items-center justify-between gap-3">
+             <div className="flex items-center gap-2 min-w-0">
+-              <Megaphone size={15} className="text-[#93C5FD] shrink-0" />
+-              <h4 className="font-bold uppercase text-[11px] tracking-wider text-white truncate">
+-                {hasPinnedNews ? 'Destaques & Novidades Afixadas' : 'Destaques & Atalhos KONECTA'}
+-              </h4>
+-            </div>
+-            <div className="flex items-center gap-3 shrink-0">
+-              <span className="hidden sm:inline text-[11px] text-white/70 font-medium whitespace-nowrap">
+-                Passe o cursor para pausar
++              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-blue-200 shrink-0">
++                <Megaphone size={14} />
+               </span>
+-              {onNavigateTab && (
+-                <button
+-                  type="button"
+-                  onClick={() => onNavigateTab('highlights')}
+-                  className="text-[11px] font-bold text-[#93C5FD] hover:text-white hover:underline whitespace-nowrap"
+-                >
+-                  Ver todos os destaques
+-                </button>
+-              )}
++              <h4 className="font-bold uppercase text-[10px] sm:text-[11px] tracking-[0.14em] text-white/90 truncate">
++                {hasPinnedNews ? 'Destaques & novidades' : 'Descubra a KONECTA'}
++              </h4>
+             </div>
++            {onNavigateTab && (
++              <button
++                type="button"
++                onClick={() => navigateFooter('highlights')}
++                className="text-[11px] font-semibold text-blue-200 hover:text-white transition-colors whitespace-nowrap"
++              >
++                Ver todos <ArrowUpRight size={12} className="inline" />
++              </button>
++            )}
+           </div>
+-
+           <div
+             className="footer-marquee-viewport"
+             style={{ ['--marquee-duration' as any]: `${marqueeDurationSec}s` }}
+@@ -337,113 +369,114 @@
+         </div>
+       </div>
+ 
+-      {/* Corpo principal limpo e natural do rodapé */}
+-      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 pt-6 space-y-5">
+-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+-            <div className="shrink-0">
+-              <span className="text-lg font-extrabold tracking-tight text-[#1877F2]">KONECTA</span>
+-              <p className="text-[#65676B] text-[11px] font-medium -mt-0.5">
+-                Conecta · Partilha · Cresce
+-              </p>
+-            </div>
+-
+-            <span className="hidden sm:block h-5 w-px bg-[#E4E6EB] shrink-0" aria-hidden="true" />
++      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-9 sm:pt-12">
++        <div className="pointer-events-none absolute -top-16 right-0 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
+ 
+-            <nav
+-              aria-label="Ligações do rodapé"
+-              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#65676B]"
+-            >
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('plans')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Planos & Subscrições
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('verification')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Selo Oficial
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('policy-center')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Termos & Políticas
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('settings')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Configurações
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('videos')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Vídeos
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('highlights')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Destaques
+-              </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('explore')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
+-              >
+-                Explorar
+-              </button>
++        {/* Marca e navegação */}
++        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr] gap-8 lg:gap-10">
++          <section className="space-y-5">
++            <div className="flex items-center gap-3">
++              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3992FF] to-[#1260D8] text-xl font-black text-white shadow-lg shadow-blue-950/30 ring-1 ring-white/20">
++                K
++              </span>
++              <div>
++                <div className="text-[25px] leading-none font-black tracking-[-0.06em] text-white">KONECTA</div>
++                <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Angola</div>
++              </div>
++            </div>
++            <p className="max-w-sm text-sm leading-6 text-blue-100/75">
++              Conecta pessoas, ideias e oportunidades. Um espaço para partilhar, descobrir e crescer em comunidade.
++            </p>
++            <div className="flex flex-wrap items-center gap-2">
+               <button
+                 type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('download-app')}
+-                className="hover:text-[#1877F2] font-medium transition-colors whitespace-nowrap"
++                onClick={handleCopyOfficialLink}
++                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
++                title="Copiar endereço oficial da KONECTA"
+               >
+-                App Android (APK)
++                <Globe size={14} className="text-blue-200" />
++                <span className="max-w-[175px] truncate">{officialLink.replace(/^https?:\/\//, '')}</span>
++                <Copy size={12} className="text-blue-200" />
+               </button>
+-              <button
+-                type="button"
+-                onClick={() => onNavigateTab && onNavigateTab('help')}
+-                className="text-[#1877F2] hover:underline font-semibold whitespace-nowrap"
++              <a
++                href="https://wa.me/244976848444"
++                target="_blank"
++                rel="noopener noreferrer"
++                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#1877F2] px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-500"
+               >
+-                Suporte (976 848 444)
+-              </button>
++                <MessageCircle size={14} /> Falar connosco
++                <ArrowUpRight size={12} />
++              </a>
++              <div className="[&_button]:!min-h-10 [&_button]:!rounded-xl [&_button]:!border-white/15 [&_button]:!bg-white/[0.07] [&_button]:!px-3 [&_button]:!py-2 [&_button]:!text-xs [&_button]:!text-white">
++                <PWAInstallButton variant="light" />
++              </div>
++            </div>
++          </section>
++
++          {footerGroups.map((group) => (
++            <nav key={group.title} aria-label={group.title} className="space-y-4">
++              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-blue-200">{group.title}</h3>
++              <ul className="space-y-3">
++                {group.links.map((link) => {
++                  const Icon = link.icon;
++                  return (
++                    <li key={link.tab}>
++                      <button
++                        type="button"
++                        onClick={() => navigateFooter(link.tab)}
++                        className="group inline-flex items-center gap-2.5 text-left text-[13px] text-blue-100/75 transition hover:text-white"
++                      >
++                        <Icon size={15} className="text-blue-300/80 transition group-hover:text-blue-200" />
++                        <span>{link.label}</span>
++                        <ArrowUpRight size={11} className="opacity-0 transition group-hover:opacity-100" />
++                      </button>
++                    </li>
++                  );
++                })}
++              </ul>
+             </nav>
+-          </div>
++          ))}
++        </div>
+ 
+-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+-            <PWAInstallButton variant="light" />
++        {/* Subscrição em destaque: consentimento continua explícito */}
++        <section className="relative mt-10 sm:mt-12 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#12366D] to-[#0C2852] p-4 sm:p-6 shadow-xl shadow-black/10">
++          <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(300px,480px)] lg:items-center gap-5">
++            <div className="flex items-start gap-3">
++              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-blue-200">
++                <Mail size={19} />
++              </span>
++              <div>
++                <h3 className="text-base sm:text-lg font-extrabold text-white">Novidades da KONECTA, no teu email</h3>
++                <p className="mt-1 max-w-xl text-xs sm:text-sm leading-5 text-blue-100/75">
++                  Recebe atualizações e novidades. A subscrição é opcional e podes cancelar quando quiseres.
++                </p>
++              </div>
++            </div>
++            <div className="rounded-xl bg-white p-3 sm:p-4">
++              <EmailSubscribeForm variant="featured" />
++            </div>
+           </div>
+-        </div>
++        </section>
+ 
+-        <div className="pt-4 border-t border-[#E4E6EB] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
++        {/* Ecossistema e informação legal */}
++        <section className="mt-8 rounded-2xl border border-white/10 bg-white p-4 sm:p-5">
+           <KonectaCompanyPlatforms variant="footer" />
++        </section>
+ 
+-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#65676B]">
++        <div className="mt-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/10 pt-5 pb-2">
++          <p className="text-[11px] leading-5 text-blue-100/55">
++            © {new Date().getFullYear()} KONECTA Angola. Todos os direitos reservados. <span className="hidden sm:inline">Feito em Angola.</span>
++          </p>
++          <div className="flex items-center gap-4">
++            <span className="text-[11px] text-blue-100/55">Luanda, Angola</span>
+             <button
+               type="button"
+-              onClick={handleCopyOfficialLink}
+-              title="Copiar link oficial da plataforma"
+-              className="inline-flex items-center gap-1.5 py-1 text-[#1C1E21] hover:text-[#1877F2] transition-colors max-w-full"
++              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
++              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] font-semibold text-blue-100/80 transition hover:border-blue-300/40 hover:text-white"
++              aria-label="Voltar ao topo da página"
+             >
+-              <Globe size={13} className="text-[#1877F2] shrink-0" />
+-              <span className="truncate max-w-[220px] sm:max-w-[300px] font-medium">
+-                {officialLink.replace(/^https?:\/\//, '')}
+-              </span>
+-              <Copy size={12} className="shrink-0 text-[#65676B]" />
++              Voltar ao topo <ArrowUp size={13} />
+             </button>
+-            <span className="text-[11px] font-medium text-[#65676B] whitespace-nowrap">
+-              © 2026 Rede Konecta · Luanda, Angola
+-            </span>
+           </div>
+         </div>
+       </div>
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/FullScreenVideoPlayer.tsx pkg/src/components/FullScreenVideoPlayer.tsx
+--- a/src/components/FullScreenVideoPlayer.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/FullScreenVideoPlayer.tsx	2026-12-05 09:08:11.162755982 +0100
+@@ -462,7 +462,12 @@
+           variant="dark"
+           vertical={true}
+           onLike={() => onLike?.(video)}
+-          onComment={() => onComment?.(video)}
++          onComment={() => {
++            videoRef.current?.pause();
++            audioRef.current?.pause();
++            setPaused(true);
++            onComment?.(video);
++          }}
+           onShare={() => onShare?.(video)}
+           onSave={() => onSave?.(video)}
+           onFullscreen={toggleNativeFullscreen}
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/KonectaCardPayment.tsx pkg/src/components/KonectaCardPayment.tsx
+--- a/src/components/KonectaCardPayment.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/KonectaCardPayment.tsx	2026-12-05 09:08:11.162381740 +0100
+@@ -60,6 +60,8 @@
+   postId: string;
+   durationHours: number;
+   priceLabel?: string;
++  turnstileToken?: string;
++  onCaptchaConsumed?: () => void;
+   onSuccess?: (message: string) => void;
+ };
+ 
+@@ -68,6 +70,8 @@
+   postId,
+   durationHours,
+   priceLabel,
++  turnstileToken,
++  onCaptchaConsumed,
+   onSuccess,
+ }: Props) {
+   const numberRef = useRef<HTMLDivElement>(null);
+@@ -164,6 +168,7 @@
+ 
+   async function payWithCard() {
+     if (!cardSession || paying) return;
++    if (!turnstileToken) { setIsError(true); setMessage('Conclui a verificação de segurança antes de pagar.'); return; }
+ 
+     setPaying(true);
+     setMessage("");
+@@ -174,7 +179,9 @@
+         action: "create",
+         postId,
+         durationHours,
++        turnstileToken,
+       });
++      onCaptchaConsumed?.();
+ 
+       if (!order?.orderId) {
+         throw new Error(
+@@ -267,7 +274,7 @@
+       <button
+         type="button"
+         onClick={payWithCard}
+-        disabled={paying}
++        disabled={paying || !turnstileToken}
+         className="w-full min-h-[48px] rounded-xl border border-[#0B1F44] bg-white hover:bg-slate-50 px-4 text-sm font-bold text-[#0B1F44] transition-colors disabled:opacity-50"
+       >
+         {paying
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/KonectaTurnstile.tsx pkg/src/components/KonectaTurnstile.tsx
+--- a/src/components/KonectaTurnstile.tsx	1970-01-01 01:00:00.000000000 +0100
++++ b/src/components/KonectaTurnstile.tsx	2026-12-05 09:08:11.161894466 +0100
+@@ -0,0 +1,27 @@
++import React, { useState } from "react";
++import { Turnstile } from "@marsidev/react-turnstile";
++
++const SITE_KEY = (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAGgUz0p-NMolDnFR";
++
++type Props = { onToken: (token: string) => void; resetKey?: number; className?: string };
++
++export function KonectaTurnstile({ onToken, resetKey = 0, className = "" }: Props) {
++  const [verificationError, setVerificationError] = useState(false);
++  return (
++    <div className={className} aria-label="Verificação de segurança">
++      <Turnstile
++        key={resetKey}
++        siteKey={SITE_KEY}
++        options={{ theme: "light", language: "pt-PT" }}
++        onSuccess={(token) => { setVerificationError(false); onToken(token); }}
++        onExpire={() => { onToken(""); setVerificationError(true); }}
++        onError={() => { onToken(""); setVerificationError(true); }}
++      />
++      {verificationError && (
++        <p role="alert" aria-live="polite" className="mt-2 text-sm text-red-600">
++          Não foi possível carregar a verificação de segurança. Verifica a ligação à internet e actualiza a página.
++        </p>
++      )}
++    </div>
++  );
++}
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/PostCard.tsx pkg/src/components/PostCard.tsx
+--- a/src/components/PostCard.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/PostCard.tsx	2026-12-05 09:08:11.162263220 +0100
+@@ -83,6 +83,7 @@
+   });
+ 
+   const handleLikeClick = async () => {
++    if (post.status && post.status !== 'published') return;
+     if (onToggleLike) {
+       onToggleLike(post.id);
+       return;
+@@ -226,6 +227,26 @@
+         </p>
+       )}
+ 
++      {/* Vídeo ligado à publicação */}
++      {(post as any).video_url && (
++        <div className="bg-black w-full">
++          <video
++            src={(post as any).video_url}
++            poster={(post as any).video_thumbnail_url || undefined}
++            controls
++            playsInline
++            preload="metadata"
++            className="w-full max-h-[620px] object-contain mx-auto"
++            aria-label="Vídeo publicado na KONECTA"
++          />
++          {(post as any).video_status === 'review' && currentUserId === authorId && (
++            <p className="px-3 py-2 text-xs text-amber-100 bg-amber-900/80">
++              Este vídeo está a aguardar aprovação da moderação.
++            </p>
++          )}
++        </div>
++      )}
++
+       {/* Attached Music Indicator (♫ Nome da música · Artista) */}
+       {(post.music_track || post.audio_url) && (
+         <div className="px-4 pb-2">
+@@ -307,8 +328,9 @@
+             type="button"
+             onClick={handleLikeClick}
+             aria-label="Adoro"
+-            title="Adoro"
+-            className={`h-10 rounded-lg flex items-center justify-center transition-colors active:scale-95 ${
++            disabled={Boolean(post.status && post.status !== 'published')}
++            title={post.status && post.status !== 'published' ? 'Aguarda aprovação para curtir' : 'Adoro'}
++            className={`h-10 rounded-lg flex items-center justify-center transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
+               isLiked
+                 ? 'text-[#E41E3F] bg-red-50/70'
+                 : 'text-[#65676B] hover:bg-[#F0F2F5]'
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/components/PromotePostButton.tsx pkg/src/components/PromotePostButton.tsx
+--- a/src/components/PromotePostButton.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/components/PromotePostButton.tsx	2026-12-05 09:08:11.162434759 +0100
+@@ -6,6 +6,7 @@
+ import { useHideBottomNav } from "../context/UIContext";
+ import { refreshPinnedItems } from "../lib/pinnedContent";
+ import { KonectaCardPayment } from "./KonectaCardPayment";
++import { KonectaTurnstile } from "./KonectaTurnstile";
+ 
+ import type { PromotionTargetType } from "../lib/promotionHelper";
+ 
+@@ -219,6 +220,8 @@
+   const [currentIndex, setCurrentIndex] = useState(0);
+   const [direction, setDirection] = useState<1 | -1>(1);
+   const [loading, setLoading] = useState(false);
++  const [captchaToken, setCaptchaToken] = useState('');
++  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+   const [resolvingTarget, setResolvingTarget] = useState(false);
+   const [resolvedPostId, setResolvedPostId] = useState(postId);
+   const [error, setError] = useState("");
+@@ -315,6 +318,7 @@
+ 
+   async function startPromotion() {
+     if (loading || resolvingTarget) return;
++    if (!captchaToken) { setError('Conclui a verificação de segurança antes de pagar.'); return; }
+ 
+     setLoading(true);
+     setError("");
+@@ -331,6 +335,7 @@
+         action: "create",
+         postId: cleanPostId,
+         durationHours: currentOption.hours,
++        turnstileToken: captchaToken,
+       });
+ 
+       if (!data) {
+@@ -363,6 +368,8 @@
+       const message = await getDetailedError(err);
+       console.warn("Aviso ao iniciar promoção:", message);
+       setError(message);
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
+       setLoading(false);
+     }
+   }
+@@ -609,12 +616,14 @@
+                 </div>
+               )}
+ 
++              <KonectaTurnstile resetKey={captchaResetKey} onToken={setCaptchaToken} />
++
+               {/* Option 1: PayPal Checkout (Primary existing flow) */}
+               <div className="space-y-2.5">
+                 <button
+                   type="button"
+                   onClick={() => void startPromotion()}
+-                  disabled={loading}
++                  disabled={loading || !captchaToken}
+                   className="w-full min-h-[52px] rounded-xl bg-[#0B1F44] hover:bg-[#123B83] px-5 text-sm sm:text-base font-bold text-white shadow-md transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                 >
+                   {loading
+@@ -630,6 +639,8 @@
+                   postId={resolvedPostId}
+                   durationHours={currentOption.hours}
+                   priceLabel={currentOption.price}
++                  turnstileToken={captchaToken}
++                  onCaptchaConsumed={() => { setCaptchaToken(''); setCaptchaResetKey((n) => n + 1); }}
+                   onSuccess={(msg) => {
+                     setCardSuccessMessage(msg);
+                     void refreshPinnedItems(true);
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/domains/admin/adminServerHandlers.ts pkg/src/domains/admin/adminServerHandlers.ts
+--- a/src/domains/admin/adminServerHandlers.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/src/domains/admin/adminServerHandlers.ts	2026-12-05 09:08:11.159431148 +0100
+@@ -2000,7 +2000,7 @@
+ 
+       const rawReports = reportsRes.status === 'fulfilled' && Array.isArray(reportsRes.value?.data) ? reportsRes.value.data : [];
+       const rawCommentReports = commentReportsRes.status === 'fulfilled' && Array.isArray(commentReportsRes.value?.data) ? commentReportsRes.value.data : [];
+-      const unsortQueue = queueRes.status === 'fulfilled' && Array.isArray(queueRes.value?.data) ? [...queueRes.value.data] : [];
++      let unsortQueue = queueRes.status === 'fulfilled' && Array.isArray(queueRes.value?.data) ? [...queueRes.value.data] : [];
+       const dbPosts = postsRes.status === 'fulfilled' && Array.isArray(postsRes.value?.data) ? postsRes.value.data : [];
+       const dbReels = reelsRes.status === 'fulfilled' && Array.isArray(reelsRes.value?.data) ? reelsRes.value.data : [];
+       const dbVideos = videosRes.status === 'fulfilled' && Array.isArray(videosRes.value?.data) ? videosRes.value.data : [];
+@@ -2128,7 +2128,22 @@
+       }
+ 
+       if (itemsToPersist.length > 0) {
+-        void Promise.resolve(db.from('content_moderation_queue').insert(itemsToPersist)).catch(() => {});
++        // Never return synthetic queue IDs before the database confirms persistence.
++        // The previous fire-and-forget insert let the admin click a row that did not exist yet.
++        const syntheticIds = new Set(itemsToPersist.map((item: any) => String(item.id)));
++        try {
++          const { data: persistedItems, error: persistError } = await db
++            .from('content_moderation_queue')
++            .insert(itemsToPersist)
++            .select('*');
++          if (persistError || !Array.isArray(persistedItems) || persistedItems.length !== itemsToPersist.length) {
++            unsortQueue = unsortQueue.filter((item: any) => !syntheticIds.has(String(item.id)));
++            console.error('[ModerationQueue] Não foi possível persistir todos os itens gerados:', persistError?.message || 'resposta incompleta');
++          }
++        } catch (persistError: any) {
++          unsortQueue = unsortQueue.filter((item: any) => !syntheticIds.has(String(item.id)));
++          console.error('[ModerationQueue] Falha ao persistir itens gerados:', persistError?.message || persistError);
++        }
+       }
+ 
+       const isPendingQueueStatus = (st: unknown) =>
+@@ -2302,7 +2317,7 @@
+         return res.status(400).json({ error: 'O motivo é obrigatório (mínimo 3 caracteres).' });
+       }
+ 
+-      const { data: queueRow, error: qErr } = await db
++      let { data: queueRow, error: qErr } = await db
+         .from('content_moderation_queue')
+         .select('*')
+         .eq('id', queueId)
+@@ -2311,9 +2326,23 @@
+       if (qErr) {
+         return res.status(500).json({ error: qErr.message });
+       }
++
++      // Compatibility with older clients that sent content_id instead of queue.id.
++      if (!queueRow) {
++        const fallback = await db
++          .from('content_moderation_queue')
++          .select('*')
++          .eq('content_id', queueId)
++          .order('created_at', { ascending: false })
++          .limit(1)
++          .maybeSingle();
++        if (fallback.error) return res.status(500).json({ error: fallback.error.message });
++        queueRow = fallback.data;
++      }
+       if (!queueRow) {
+-        return res.status(404).json({ error: 'Item da fila de moderação não encontrado.' });
++        return res.status(404).json({ error: 'Item da fila de moderação não encontrado. Atualiza a central e tenta novamente.' });
+       }
++      const effectiveQueueId = String(queueRow.id);
+ 
+       const currentQueueStatus = String(queueRow.status || '').toLowerCase();
+       const nextQueueStatus =
+@@ -2331,6 +2360,7 @@
+         comment: 'post_comments',
+         reel_comment: 'reel_comments',
+         organization_post: 'organization_posts',
++        video: 'videos',
+       };
+       const targetTable = targetTableMap[normalizedType] || null;
+ 
+@@ -2339,7 +2369,9 @@
+         const selectCols =
+           targetTable === 'posts' || targetTable === 'reels'
+             ? 'id, author_id, status, visibility'
+-            : 'id, author_id, status';
++            : targetTable === 'videos'
++              ? 'id, author_id, status, post_id'
++              : 'id, author_id, status';
+         const { data: fetchedTarget } = await db
+           .from(targetTable)
+           .select(selectCols)
+@@ -2366,7 +2398,7 @@
+       if (!allowOutOfSyncApprove) {
+         try {
+           const { data: rpcData, error: rpcErr } = await db.rpc('moderation_decide', {
+-            p_queue_id: queueId,
++            p_queue_id: effectiveQueueId,
+             p_decision: cleanAction,
+             p_reason: cleanReason,
+           });
+@@ -2403,7 +2435,7 @@
+       const { data: updatedQueueRow, error: queueUpdErr } = await db
+         .from('content_moderation_queue')
+         .update(queueUpdatePayload)
+-        .eq('id', queueId)
++        .eq('id', effectiveQueueId)
+         .select('id, status, decision_reason, reviewed_at, action_id')
+         .maybeSingle();
+ 
+@@ -2466,6 +2498,24 @@
+               error: `Não foi possível confirmar o novo estado "${nextContentStatus}" em ${targetTable}.`,
+             });
+           }
++
++          if (targetTable === 'posts') {
++            const { error: linkedVideoError } = await db
++              .from('videos')
++              .update({ status: nextContentStatus, updated_at: nowIso })
++              .eq('post_id', queueRow.content_id);
++            if (linkedVideoError) {
++              return res.status(500).json({ error: `Publicação atualizada, mas não foi possível sincronizar o vídeo: ${linkedVideoError.message}` });
++            }
++          } else if (targetTable === 'videos' && targetRow?.post_id) {
++            const { error: parentPostError } = await db
++              .from('posts')
++              .update({ status: nextContentStatus, updated_at: nowIso })
++              .eq('id', targetRow.post_id);
++            if (parentPostError) {
++              return res.status(500).json({ error: `Vídeo atualizado, mas não foi possível sincronizar a publicação: ${parentPostError.message}` });
++            }
++          }
+         }
+       }
+ 
+@@ -2490,7 +2540,7 @@
+             await db
+               .from('content_moderation_queue')
+               .update({ action_id: finalActionId })
+-              .eq('id', queueId);
++              .eq('id', effectiveQueueId);
+           }
+         } catch {}
+       }
+@@ -2525,13 +2575,13 @@
+ 
+       if (normalizedType === 'reel') {
+         deps.onReelsMutated?.();
+-      } else if (normalizedType === 'post') {
++      } else if (normalizedType === 'post' || normalizedType === 'video') {
+         deps.onPostsMutated?.();
+       }
+ 
+       return res.json({
+         success: true,
+-        queueId,
++        queueId: effectiveQueueId,
+         action: cleanAction,
+         queueStatus: updatedQueueRow.status,
+         contentStatus: nextContentStatus,
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/hooks/useWebPush.ts pkg/src/hooks/useWebPush.ts
+--- a/src/hooks/useWebPush.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/src/hooks/useWebPush.ts	2026-12-05 09:08:11.158689282 +0100
+@@ -23,20 +23,44 @@
+     }
+   }, [user]);
+ 
++  const persistPushSubscription = async (sub: PushSubscription, targetUser: any) => {
++    if (!targetUser?.id || !sub) return false;
++    const deviceToken = JSON.stringify(sub);
++    const { error } = await supabase.from('push_devices').upsert({
++      user_id: targetUser.id,
++      device_token: deviceToken,
++      platform: 'web',
++      enabled: true,
++      last_seen_at: new Date().toISOString(),
++    }, { onConflict: 'user_id,device_token' });
++    if (error) {
++      console.error('Erro ao sincronizar dispositivo push:', error);
++      return false;
++    }
++    return true;
++  };
++
+   const checkExistingSubscription = async () => {
+-    if (!user) return;
++    if (!user?.id) {
++      setIsSubscribed(false);
++      return;
++    }
+     try {
+-      if ('serviceWorker' in navigator) {
+-        const reg = await navigator.serviceWorker.ready;
+-        const sub = await reg.pushManager.getSubscription();
+-        setIsSubscribed(!!sub);
+-      }
++      const reg = await navigator.serviceWorker.ready;
++      const sub = await reg.pushManager.getSubscription();
++      setIsSubscribed(Boolean(sub));
++      // Browser subscription can outlive the database row (e.g. after account/session changes).
++      if (sub) await persistPushSubscription(sub, user);
+     } catch (err) {
+       console.warn('Aviso ao verificar subscrição push:', err);
+     }
+   };
+ 
+   const enablePushNotifications = async (): Promise<boolean> => {
++    if (!user?.id) {
++      emitPushToast('Inicia sessão para associar as notificações push à tua conta.', 'info');
++      return false;
++    }
+     if (!vapidKey) {
+       emitPushToast('Notificações push indisponíveis neste momento.', 'info');
+       return false;
+@@ -64,22 +88,11 @@
+         }
+ 
+         if (sub && user) {
+-          const deviceToken = JSON.stringify(sub);
+-          const { error } = await supabase.from('push_devices').upsert({
+-            user_id: user.id,
+-            device_token: deviceToken,
+-            platform: 'web',
+-            enabled: true,
+-            last_seen_at: new Date().toISOString(),
+-            created_at: new Date().toISOString()
+-          }, { onConflict: 'user_id,device_token' });
+-
+-          if (error) {
+-            console.error('Erro ao registar dispositivo push:', error);
+-            emitPushToast(`Falha ao registar o dispositivo: ${error.message}`, 'error');
++          const saved = await persistPushSubscription(sub, user);
++          if (!saved) {
++            emitPushToast('Não foi possível associar este dispositivo à tua conta. Tenta novamente.', 'error');
+             return false;
+           }
+-
+           setIsSubscribed(true);
+           return true;
+         }
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/lib/d1Client.ts pkg/src/lib/d1Client.ts
+--- a/src/lib/d1Client.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/src/lib/d1Client.ts	2026-12-05 09:08:11.158318133 +0100
+@@ -525,7 +525,7 @@
+     }
+   },
+   auth: {
+-    async register(data: { email: string; password: string; full_name?: string; username?: string; province?: string; municipality?: string; language?: string }): Promise<any> {
++    async register(data: { email: string; password: string; full_name?: string; username?: string; province?: string; municipality?: string; language?: string; captchaToken?: string }): Promise<any> {
+       const cleanEmail = data.email.trim().toLowerCase();
+       const displayName = data.full_name?.trim() || cleanEmail.split('@')[0];
+       const preferredLanguage = data.language === 'en' ? 'en' : 'pt';
+@@ -537,6 +537,7 @@
+         email: cleanEmail,
+         password: data.password,
+         options: {
++          captchaToken: data.captchaToken,
+           data: {
+             full_name: displayName,
+             username: data.username ? data.username.trim().replace(/^@+/, '') : undefined,
+@@ -626,11 +627,12 @@
+       };
+     },
+ 
+-    async login(credentials: { email: string; password: string }): Promise<any> {
++    async login(credentials: { email: string; password: string; captchaToken?: string }): Promise<any> {
+       const cleanEmail = credentials.email.trim().toLowerCase();
+       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+         email: cleanEmail,
+-        password: credentials.password
++        password: credentials.password,
++        options: { captchaToken: credentials.captchaToken }
+       });
+ 
+       if (authError || !authData.user) {
+@@ -971,6 +973,38 @@
+       const { data: sessionData } = await supabase.auth.getSession();
+       const accessToken = sessionData?.session?.access_token;
+ 
++      // Vídeos são guardados na tabela `videos`, separada de `post_media`.
++      // Hidrata-os aqui para que Início, Feed Social e outros feeds possam mostrá-los.
++      const hydrateVideoPosts = async (rows: any[]) => {
++        const postIds = Array.from(new Set((rows || []).map((row: any) => row?.id).filter(Boolean)));
++        if (postIds.length === 0) return rows || [];
++        const { data: videoRows, error: videoError } = await supabase
++          .from('videos')
++          .select('id, post_id, video_url, thumbnail_url, status, duration_ms, width, height, aspect_ratio')
++          .in('post_id', postIds)
++          .order('created_at', { ascending: false });
++        if (videoError) {
++          console.warn('Não foi possível associar vídeos às publicações:', videoError.message);
++          return rows || [];
++        }
++        const byPostId: Record<string, any> = {};
++        (videoRows || []).forEach((video: any) => {
++          if (video.post_id && !byPostId[video.post_id]) byPostId[video.post_id] = video;
++        });
++        return (rows || []).map((post: any) => {
++          const video = byPostId[post.id];
++          return video ? {
++            ...post,
++            video,
++            video_id: video.id,
++            video_url: video.video_url,
++            video_thumbnail_url: video.thumbnail_url,
++            video_status: video.status,
++            video_duration_ms: video.duration_ms,
++          } : post;
++        });
++      };
++
+       // Primary hydrated feed via backend (ensures public posts, author profiles, communities & reactions are visible to all)
+       if (typeof window !== 'undefined' && typeof fetch === 'function') {
+         try {
+@@ -989,7 +1023,8 @@
+           if (resp.ok) {
+             const json = await resp.json();
+             if (json?.success && Array.isArray(json.posts)) {
+-              return { data: wrapArray(json.posts), error: null };
++              const postsWithVideos = await hydrateVideoPosts(json.posts);
++              return { data: wrapArray(postsWithVideos), error: null };
+             }
+           }
+         } catch {
+@@ -1086,9 +1121,10 @@
+           return true;
+         })
+         .slice(0, limit);
++      const postsWithVideos = await hydrateVideoPosts(visiblePosts);
+ 
+       // Fetch profiles using user_id
+-      const authorIds = Array.from(new Set(visiblePosts.map(p => p.author_id).filter(Boolean)));
++      const authorIds = Array.from(new Set(postsWithVideos.map(p => p.author_id).filter(Boolean)));
+       const profilesMap: Record<string, any> = {};
+ 
+       if (authorIds.length > 0) {
+@@ -1104,7 +1140,7 @@
+ 
+       // If communities weren't joined (fallback path), hydrate community info
+       const missingCommunityIds = Array.from(
+-        new Set(visiblePosts.filter(p => p.community_id && !p.communities).map(p => p.community_id))
++        new Set(postsWithVideos.filter(p => p.community_id && !p.communities).map(p => p.community_id))
+       );
+       const communitiesMap: Record<string, any> = {};
+       if (missingCommunityIds.length > 0) {
+@@ -1119,7 +1155,7 @@
+ 
+       // Hydrate post_media directly for any post where nested embed returned empty
+       const missingMediaIds = new Set<string>();
+-      visiblePosts.forEach(p => {
++      postsWithVideos.forEach(p => {
+         if (!Array.isArray(p.post_media) || p.post_media.length === 0) {
+           missingMediaIds.add(p.id);
+           if (p.shared_from_type === 'post' && p.shared_from_id) {
+@@ -1142,7 +1178,7 @@
+ 
+       const shareCountsMap = await d1Client.shares.getCounts(
+         'post',
+-        visiblePosts.map(p => p.id)
++        postsWithVideos.map(p => p.id)
+       );
+ 
+       const isAudioUrl = (url?: string | null) => {
+@@ -1152,7 +1188,7 @@
+ 
+       const allCandidateAudioUrls: string[] = [];
+       const allCandidateTrackIds: string[] = [];
+-      visiblePosts.forEach(p => {
++      postsWithVideos.forEach(p => {
+         const rawMedia =
+           Array.isArray(p.post_media) && p.post_media.length > 0
+             ? p.post_media
+@@ -1204,7 +1240,7 @@
+         }
+       }
+ 
+-      const formatted = visiblePosts.map(p => {
++      const formatted = postsWithVideos.map(p => {
+         const rawMedia =
+           Array.isArray(p.post_media) && p.post_media.length > 0
+             ? p.post_media
+@@ -1256,6 +1292,11 @@
+               }
+             : null,
+           post_media: sortedMedia,
++          video: p.video || null,
++          video_id: p.video_id || p.video?.id || null,
++          video_url: p.video_url || p.video?.video_url || null,
++          video_thumbnail_url: p.video_thumbnail_url || p.video?.thumbnail_url || null,
++          video_status: p.video_status || p.video?.status || null,
+           post_reactions: p.post_reactions || [],
+           is_liked: Boolean(
+             currentUserId &&
+@@ -1740,32 +1781,36 @@
+       return { success: true, error: null };
+     },
+ 
+-    async toggleLike(postId: string, isLiked?: boolean): Promise<any> {
++    async toggleLike(postId: string, _isLiked?: boolean): Promise<any> {
+       const { data: { user } } = await supabase.auth.getUser();
+       if (!user) return { success: false, error: 'Não autenticado' };
++      if (!postId) return { success: false, error: 'Publicação inválida.' };
+ 
+-      const { data: existing } = await supabase
++      // post_reactions tem chave primária composta (post_id, user_id), não possui coluna id.
++      // Consultar a chave real evita falhas de leitura e tentativas de INSERT duplicadas.
++      const { data: existing, error: lookupError } = await supabase
+         .from('post_reactions')
+-        .select('id')
++        .select('post_id')
+         .eq('post_id', postId)
+         .eq('user_id', user.id)
+         .maybeSingle();
+ 
+-      if (existing || isLiked === true) {
++      if (lookupError) return { success: false, error: lookupError };
++
++      if (existing) {
+         const { error } = await supabase.from('post_reactions').delete().match({
+           post_id: postId,
+           user_id: user.id
+         });
+         return { success: !error, liked: false, error };
+-      } else {
+-        const { error } = await supabase.from('post_reactions').insert({
+-          post_id: postId,
+-          user_id: user.id,
+-          reaction: 'like',
+-          created_at: new Date().toISOString()
+-        });
+-        return { success: !error, liked: true, error };
+       }
++
++      const { error } = await supabase.from('post_reactions').insert({
++        post_id: postId,
++        user_id: user.id,
++        reaction: 'like',
++      });
++      return { success: !error, liked: !error, error };
+     },
+ 
+     async getLikes(postId: string, targetType: 'post' | 'idea' = 'post'): Promise<any> {
+@@ -3983,33 +4028,35 @@
+       };
+     },
+ 
+-    async toggleReaction(reelId: string, isLiked?: boolean): Promise<any> {
++    async toggleReaction(reelId: string, _isLiked?: boolean): Promise<any> {
+       const { data: { user } } = await supabase.auth.getUser();
+       if (!user) return { success: false, error: 'Não autenticado' };
++      if (!reelId) return { success: false, error: 'Vídeo inválido.' };
+ 
+-      // Query if reaction currently exists to ensure toggle is always correct
+-      const { data: existing } = await supabase
++      // reel_reactions também usa chave composta (reel_id, user_id), sem coluna id.
++      const { data: existing, error: lookupError } = await supabase
+         .from('reel_reactions')
+-        .select('id')
++        .select('reel_id')
+         .eq('reel_id', reelId)
+         .eq('user_id', user.id)
+         .maybeSingle();
+ 
+-      if (existing || isLiked === true) {
++      if (lookupError) return { success: false, error: lookupError };
++
++      if (existing) {
+         const { error } = await supabase.from('reel_reactions').delete().match({
+           reel_id: reelId,
+           user_id: user.id
+         });
+         return { success: !error, liked: false, error };
+-      } else {
+-        const { error } = await supabase.from('reel_reactions').insert({
+-          reel_id: reelId,
+-          user_id: user.id,
+-          reaction: 'like',
+-          created_at: new Date().toISOString()
+-        });
+-        return { success: !error, liked: true, error };
+       }
++
++      const { error } = await supabase.from('reel_reactions').insert({
++        reel_id: reelId,
++        user_id: user.id,
++        reaction: 'like',
++      });
++      return { success: !error, liked: !error, error };
+     },
+ 
+     async getComments(reelId: string): Promise<any> {
+@@ -6451,6 +6498,7 @@
+       targetType: 'profile' | 'organization';
+       paymentMethod: string;
+       phoneNumber?: string;
++      captchaToken?: string;
+     }) {
+       const { data: { session } } = await supabase.auth.getSession();
+       if (!session?.access_token) {
+@@ -6468,7 +6516,8 @@
+             requestId: payload.requestId,
+             targetType: payload.targetType,
+             paymentMethod: payload.paymentMethod,
+-            phoneNumber: payload.phoneNumber || ''
++            phoneNumber: payload.phoneNumber || '',
++            turnstileToken: payload.captchaToken || ''
+           })
+         });
+ 
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/Explore.tsx pkg/src/pages/Explore.tsx
+--- a/src/pages/Explore.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/Explore.tsx	2026-12-05 09:08:11.160168917 +0100
+@@ -411,9 +411,17 @@
+     !searchClean || i.title?.toLowerCase().includes(searchClean) || i.description?.toLowerCase().includes(searchClean)
+   );
+ 
+-  const filteredPosts = postsData.filter(p =>
+-    !searchClean || (p.content || p.body || '').toLowerCase().includes(searchClean)
+-  );
++  const filteredPosts = postsData.filter((p: any) => {
++    // Vídeos são descobertos na secção Vídeos, não nas recomendações de Explorar.
++    const hasVideo = Boolean(
++      p.video_url || p.video?.video_url || p.video_id ||
++      (Array.isArray(p.post_media) && p.post_media.some((m: any) =>
++        String(m?.media_type || '').toLowerCase() === 'video'
++      ))
++    );
++    if (hasVideo) return false;
++    return !searchClean || (p.content || p.body || '').toLowerCase().includes(searchClean);
++  });
+ 
+   const filteredCommunities = communitiesData.filter(c =>
+     !searchClean || c.name?.toLowerCase().includes(searchClean) || c.description?.toLowerCase().includes(searchClean)
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/Home.tsx pkg/src/pages/Home.tsx
+--- a/src/pages/Home.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/Home.tsx	2026-12-05 09:08:11.161314246 +0100
+@@ -35,7 +35,8 @@
+   Scissors,
+   Send,
+   Menu as MenuIcon,
+-  Video
++  Video,
++  Mail
+ } from 'lucide-react';
+ import { formatDistanceToNow } from 'date-fns';
+ import { ptBR } from 'date-fns/locale';
+@@ -61,6 +62,7 @@
+ } from '../lib/engagement';
+ import { supabase } from '../lib/supabaseClient';
+ import { PromotePostButton } from '../components/PromotePostButton';
++import { EmailSubscribeForm } from '../components/EmailSubscribeForm';
+ 
+ interface HomeProps {
+   setCurrentTab: (tab: string) => void;
+@@ -767,6 +769,10 @@
+     }
+ 
+     const target = posts.find(p => p.id === postId);
++    if (target?.status && target.status !== 'published') {
++      showToast('Esta publicação ainda aguarda aprovação. As curtidas ficam disponíveis depois da publicação.', 'info');
++      return;
++    }
+     const isLiked = userLikes[postId] ?? Boolean(target?.is_liked);
+     setUserLikes(prev => ({ ...prev, [postId]: !isLiked }));
+     setPosts(prev => prev.map(p => {
+@@ -966,7 +972,15 @@
+   };
+ 
+   const filteredPosts = useMemo(() => {
+-    return posts.filter(p => {
++    // Vídeos têm uma área própria; não os misturar nas recomendações de Início.
++    return posts.filter((p: any) => {
++      const hasVideo = Boolean(
++        p.video_url || p.video?.video_url || p.video_id ||
++        (Array.isArray(p.post_media) && p.post_media.some((m: any) =>
++          String(m?.media_type || '').toLowerCase() === 'video'
++        ))
++      );
++      if (hasVideo) return false;
+       if (feedType === 'posts') return !p.community_id;
+       if (feedType === 'communities') return !!p.community_id;
+       return true;
+@@ -1631,6 +1645,20 @@
+               </div>
+             )}
+ 
++            {/* Subscrição de email em posição visível no início do feed */}
++            <section className="bg-gradient-to-r from-[#EFF6FF] to-white border border-[#CFE0FA] rounded-2xl p-4 shadow-sm">
++              <div className="flex items-start gap-3 mb-3">
++                <div className="w-10 h-10 rounded-xl bg-[#1877F2] text-white flex items-center justify-center shrink-0">
++                  <Mail size={19} />
++                </div>
++                <div className="min-w-0">
++                  <h3 className="text-sm font-extrabold text-[#123B83]">Recebe novidades da KONECTA</h3>
++                  <p className="text-xs text-[#5D6B82] mt-0.5">Subscreve para receber atualizações, oportunidades e destaques da comunidade.</p>
++                </div>
++              </div>
++              <EmailSubscribeForm variant="featured" />
++            </section>
++
+             {/* 4. FEED FILTER TABS (NO REELS) */}
+             <div className="bg-white border-y sm:border border-[#E4E6EB] sm:rounded-xl px-3 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
+               {[
+@@ -1778,6 +1806,26 @@
+                           </p>
+                         )}
+ 
++                        {/* Vídeo publicado pelo estúdio de vídeos */}
++                        {(post as any).video_url && (
++                          <div className="bg-black w-full">
++                            <video
++                              src={(post as any).video_url}
++                              poster={(post as any).video_thumbnail_url || undefined}
++                              controls
++                              playsInline
++                              preload="metadata"
++                              className="w-full max-h-[620px] object-contain mx-auto"
++                              aria-label="Vídeo publicado na KONECTA"
++                            />
++                            {(post as any).video_status === 'review' && user?.id === authorId && (
++                              <p className="px-3 py-2 text-xs text-amber-100 bg-amber-900/80">
++                                Este vídeo está a aguardar aprovação da moderação.
++                              </p>
++                            )}
++                          </div>
++                        )}
++
+                         {/* Attached Music Indicator (♫ Nome da música · Artista) */}
+                         {(post.music_track || post.audio_url) && (
+                           <div className="px-4 pb-2">
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/Login.tsx pkg/src/pages/Login.tsx
+--- a/src/pages/Login.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/Login.tsx	2026-12-05 09:08:11.161403800 +0100
+@@ -2,6 +2,7 @@
+ import { AlertCircle, ArrowLeft, Smartphone } from 'lucide-react';
+ import { d1Client } from '../lib/d1Client';
+ import { KonectaCompanyPlatforms } from '../components/KonectaCompanyPlatforms';
++import { KonectaTurnstile } from '../components/KonectaTurnstile';
+ 
+ interface LoginProps {
+   onSuccess: (user: any) => void;
+@@ -15,11 +16,14 @@
+   const [password, setPassword] = useState('');
+   const [loading, setLoading] = useState(false);
+   const [error, setError] = useState<string | null>(null);
++  const [captchaToken, setCaptchaToken] = useState('');
++  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+ 
+   const handleSubmit = async (e: React.FormEvent) => {
+     e.preventDefault();
+     setLoading(true);
+     setError(null);
++    if (!captchaToken) { setError('Confirma a verificação de segurança antes de entrar.'); setLoading(false); return; }
+ 
+     const cleanEmail = email.trim().toLowerCase();
+ 
+@@ -30,7 +34,7 @@
+     }
+ 
+     try {
+-      const d1Res = await d1Client.auth.login({ email: cleanEmail, password });
++      const d1Res = await d1Client.auth.login({ email: cleanEmail, password, captchaToken });
+ 
+       if (d1Res.data?.user) {
+         onSuccess(d1Res.data.user);
+@@ -52,6 +56,8 @@
+     } catch (err: any) {
+       setError(err?.message || 'Erro de conexão com o servidor. Tente novamente.');
+     } finally {
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
+       setLoading(false);
+     }
+   };
+@@ -155,6 +161,8 @@
+             />
+           </div>
+ 
++          <KonectaTurnstile resetKey={captchaResetKey} onToken={setCaptchaToken} />
++
+           <button
+             type="submit"
+             disabled={loading}
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/Register.tsx pkg/src/pages/Register.tsx
+--- a/src/pages/Register.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/Register.tsx	2026-12-05 09:08:11.160276864 +0100
+@@ -1,6 +1,7 @@
+ import React, { useState } from 'react';
+ import { d1Client } from '../lib/d1Client';
+ import KonectaOnboarding, { KonectaOnboardingFormData } from '../components/KonectaOnboarding';
++import { KonectaTurnstile } from '../components/KonectaTurnstile';
+ 
+ interface RegisterProps {
+   onSuccess: (user: any) => void;
+@@ -11,10 +12,13 @@
+ export const Register: React.FC<RegisterProps> = ({ onSuccess, onNavigateLogin, onBack }) => {
+   const [error, setError] = useState<string | null>(null);
+   const [successMessage, setSuccessMessage] = useState<string | null>(null);
++  const [captchaToken, setCaptchaToken] = useState('');
++  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+ 
+   const handleOnboardingRegister = async (data: KonectaOnboardingFormData) => {
+     setError(null);
+     setSuccessMessage(null);
++    if (!captchaToken) { setError(data.language === 'en' ? 'Complete the security check before registering.' : 'Conclui a verificação de segurança antes de criar a conta.'); return; }
+ 
+     const cleanEmail = data.email.trim().toLowerCase();
+     const cleanFullName = data.fullName.trim() || cleanEmail.split('@')[0];
+@@ -37,8 +41,11 @@
+         username: cleanUsername,
+         province: data.city || 'Luanda',
+         municipality: data.municipality || '',
+-        language: data.language
++        language: data.language,
++        captchaToken
+       });
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
+ 
+       if (d1Res.data?.user) {
+         if (d1Res.data?.session) {
+@@ -80,6 +87,8 @@
+         );
+       }
+     } catch (err: any) {
++      setCaptchaToken('');
++      setCaptchaResetKey((n) => n + 1);
+       setError(
+         err?.message ||
+           (data.language === 'en'
+@@ -90,6 +99,8 @@
+   };
+ 
+   return (
++    <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 px-4">
++    <KonectaTurnstile resetKey={captchaResetKey} onToken={setCaptchaToken} />
+     <KonectaOnboarding
+       onRegister={handleOnboardingRegister}
+       onLogin={onNavigateLogin}
+@@ -101,6 +112,7 @@
+         setSuccessMessage(null);
+       }}
+     />
++    </div>
+   );
+ };
+ 
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/Verification.tsx pkg/src/pages/Verification.tsx
+--- a/src/pages/Verification.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/Verification.tsx	2026-12-05 09:08:11.161110898 +0100
+@@ -28,6 +28,7 @@
+   FileText
+ } from 'lucide-react';
+ import { GoogleDrivePickerModal, SelectedDocumentResult } from '../components/GoogleDrivePickerModal';
++import { KonectaTurnstile } from '../components/KonectaTurnstile';
+ 
+ interface VerificationProps {
+   user?: any;
+@@ -63,6 +64,8 @@
+   const [currentSessionData, setCurrentSessionData] = useState<any>(null);
+   const [processingPayment, setProcessingPayment] = useState(false);
+   const [creatingSession, setCreatingSession] = useState(false);
++  const [paymentCaptchaToken, setPaymentCaptchaToken] = useState('');
++  const [paymentCaptchaResetKey, setPaymentCaptchaResetKey] = useState(0);
+ 
+   useEffect(() => {
+     loadUserData();
+@@ -267,20 +270,24 @@
+   // Complete Payment Step
+   const handleConfirmPayment = async () => {
+     if (!currentSessionData) return;
++    if (!paymentCaptchaToken) { showToast('Conclui a verificação de segurança antes de confirmar.', 'info'); return; }
+     setProcessingPayment(true);
+     try {
+       const res = await d1Client.verification.confirmPayment({
+         requestId: currentSessionData.requestId,
+         targetType: selectedTarget,
+         paymentMethod,
+-        phoneNumber: paymentPhone
++        phoneNumber: paymentPhone,
++        captchaToken: paymentCaptchaToken
+       });
++      setPaymentCaptchaToken('');
++      setPaymentCaptchaResetKey((n) => n + 1);
+ 
+       if (res.error) throw new Error(typeof res.error === 'string' ? res.error : res.error.message || 'Erro no pagamento');
+ 
+       setIsPaymentModalOpen(false);
+       await loadUserData();
+-      showToast('Pagamento confirmado com sucesso! Abre o portal Didit para validar os documentos.', 'success');
++      showToast('Pedido de pagamento enviado. Aguarda a confirmação antes de concluir a verificação.', 'success');
+     } catch (err: any) {
+       console.error('Erro no pagamento:', err);
+       showToast(err?.message || 'Falha ao confirmar pagamento.', 'error');
+@@ -960,9 +967,10 @@
+             )}
+ 
+             <div className="space-y-2 pt-2">
+-              <button
++              <KonectaTurnstile resetKey={paymentCaptchaResetKey} onToken={setPaymentCaptchaToken} />
++            <button
+                 onClick={handleConfirmPayment}
+-                disabled={processingPayment}
++                disabled={processingPayment || !paymentCaptchaToken}
+                 className="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-md"
+               >
+                 {processingPayment ? (
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/src/pages/VideosPage.tsx pkg/src/pages/VideosPage.tsx
+--- a/src/pages/VideosPage.tsx	2026-12-04 13:07:50.000000000 +0100
++++ b/src/pages/VideosPage.tsx	2026-12-05 09:08:11.160535990 +0100
+@@ -29,7 +29,6 @@
+ import MyVideosDashboard from "../components/MyVideosDashboard";
+ import PublishVideoScreen, { PublishVideoPayload } from "../components/PublishVideoScreen";
+ import CommentsScreen, {
+-  CommentReplyItem,
+   CommentThreadItem,
+   MentionUser,
+ } from "../components/CommentsScreen";
+@@ -59,6 +58,7 @@
+ type VideoItem = {
+   id: string;
+   post_id: string | null;
++  post_status?: string;
+   author_id: string;
+   user_id: string;
+   video_url: string;
+@@ -256,6 +256,7 @@
+             id,
+             body,
+             visibility,
++            status,
+             post_reactions(user_id),
+             post_comments(id, status)
+           ),
+@@ -276,6 +277,10 @@
+       }
+ 
+       const { data, error: videosErr } = await query;
++      if (videosErr) {
++        console.error('Erro ao carregar vídeos:', videosErr);
++        throw videosErr;
++      }
+ 
+       const rawRows = (data || []) as any[];
+       const authorIds = Array.from(
+@@ -395,6 +400,7 @@
+           return {
+             ...row,
+             post_id: postId,
++            post_status: postObj?.status || 'published',
+             user_id: row.author_id,
+             duration: formatDurationMs(row.duration_ms),
+             caption: postObj?.body || "",
+@@ -619,6 +625,10 @@
+       return;
+     }
+     if (!video.post_id) return;
++    if (video.post_status && video.post_status !== 'published') {
++      showToast("Este vídeo ainda aguarda aprovação. As curtidas ficam disponíveis depois da publicação.", "info");
++      return;
++    }
+ 
+     const currentlyLiked = video.is_liked;
+     const nextLiked = !currentlyLiked;
+@@ -1486,27 +1496,62 @@
+   const { showToast } = useUI();
+   const [rawComments, setRawComments] = useState<any[]>([]);
+   const [users, setUsers] = useState<MentionUser[]>([]);
+-  const [likedCommentIds, setLikedCommentIds] = useState<Set<string>>(() => {
+-    try {
+-      const stored = localStorage.getItem(
+-        `konecta_comment_likes_${currentUserId || "guest"}`
+-      );
+-      return stored ? new Set(JSON.parse(stored)) : new Set();
+-    } catch {
+-      return new Set();
+-    }
+-  });
++  const [likedCommentIds, setLikedCommentIds] = useState<Set<string>>(new Set());
++  const [commentReactionCounts, setCommentReactionCounts] = useState<Record<string, number>>({});
+   const [loading, setLoading] = useState(true);
+   const [submitting, setSubmitting] = useState(false);
+ 
+   const loadCommentsData = async () => {
+     if (!video.post_id) {
++      setRawComments([]);
++      setLikedCommentIds(new Set());
++      setCommentReactionCounts({});
+       setLoading(false);
+       return;
+     }
+-    const res = await d1Client.posts.getComments(video.post_id);
+-    setRawComments(res?.data?.data || []);
+-    setLoading(false);
++
++    setLoading(true);
++    try {
++      const res = await d1Client.posts.getComments(video.post_id);
++      const comments = Array.isArray(res?.data?.data) ? res.data.data : [];
++      setRawComments(comments);
++
++      const commentIds = comments.map((comment: any) => comment.id).filter(Boolean);
++      if (commentIds.length === 0) {
++        setLikedCommentIds(new Set());
++        setCommentReactionCounts({});
++        return;
++      }
++
++      const { data: reactions, error: reactionsError } = await supabase
++        .from('comment_reactions')
++        .select('comment_id,user_id')
++        .in('comment_id', commentIds)
++        .eq('reaction', 'like');
++
++      if (reactionsError) {
++        console.warn('Não foi possível carregar as reações dos comentários:', reactionsError.message);
++        setLikedCommentIds(new Set());
++        setCommentReactionCounts({});
++        return;
++      }
++
++      const counts: Record<string, number> = {};
++      const liked = new Set<string>();
++      (reactions || []).forEach((reaction: any) => {
++        counts[reaction.comment_id] = (counts[reaction.comment_id] || 0) + 1;
++        if (currentUserId && reaction.user_id === currentUserId) liked.add(reaction.comment_id);
++      });
++      setLikedCommentIds(liked);
++      setCommentReactionCounts(counts);
++    } catch (error) {
++      console.error('Erro ao carregar comentários do vídeo:', error);
++      setRawComments([]);
++      setLikedCommentIds(new Set());
++      setCommentReactionCounts({});
++    } finally {
++      setLoading(false);
++    }
+   };
+ 
+   useEffect(() => {
+@@ -1514,10 +1559,7 @@
+     async function init() {
+       setLoading(true);
+       if (video.post_id) {
+-        const res = await d1Client.posts.getComments(video.post_id);
+-        if (mounted) {
+-          setRawComments(res?.data?.data || []);
+-        }
++        await loadCommentsData();
+       }
+       if (mounted) setLoading(false);
+ 
+@@ -1586,7 +1628,7 @@
+         avatar_url: p.avatar_url || null,
+         text: cm.content || cm.body || "",
+         created_at: cm.created_at,
+-        likes_count: likedCommentIds.has(cm.id) ? 1 : 0,
++        likes_count: commentReactionCounts[cm.id] || 0,
+         is_liked: likedCommentIds.has(cm.id),
+         replies: [],
+       };
+@@ -1599,24 +1641,15 @@
+       const parentId = cm.parent_comment_id;
+       if (parentId && byId.has(parentId)) {
+         const parent = byId.get(parentId)!;
+-        const reply: CommentReplyItem = {
+-          id: node.id,
+-          user_id: node.user_id,
+-          user_name: node.user_name,
+-          avatar_url: node.avatar_url,
+-          text: node.text,
+-          created_at: node.created_at,
+-          likes_count: node.likes_count,
+-          is_liked: node.is_liked,
+-        };
+-        parent.replies = [...(parent.replies || []), reply];
++        // Preserve the complete node (including its own replies) so threads can be nested.
++        parent.replies = [...(parent.replies || []), node];
+       } else {
+         roots.push(node);
+       }
+     });
+ 
+     return roots;
+-  }, [rawComments, likedCommentIds]);
++  }, [rawComments, likedCommentIds, commentReactionCounts]);
+ 
+   const submitCommentOrReply = async (text: string, parentCommentId?: string) => {
+     if (!currentUserId) {
+@@ -1624,6 +1657,10 @@
+       return false;
+     }
+     if (!video.post_id || !text.trim() || submitting) return false;
++    if (video.post_status && video.post_status !== 'published') {
++      showToast("Este vídeo ainda aguarda aprovação. Os comentários ficam disponíveis depois da publicação.", "info");
++      return false;
++    }
+ 
+     setSubmitting(true);
+     const res = await d1Client.posts.addComment(
+@@ -1643,21 +1680,32 @@
+     return true;
+   };
+ 
+-  const handleToggleLikeComment = (commentId: string) => {
+-    setLikedCommentIds((prev) => {
+-      const next = new Set(prev);
+-      if (next.has(commentId)) next.delete(commentId);
+-      else next.add(commentId);
+-      try {
+-        localStorage.setItem(
+-          `konecta_comment_likes_${currentUserId || "guest"}`,
+-          JSON.stringify(Array.from(next))
+-        );
+-      } catch {
+-        // Ignore storage error
+-      }
+-      return next;
+-    });
++  const handleToggleLikeComment = async (commentId: string) => {
++    if (!currentUserId) {
++      onOpenAuth?.();
++      return;
++    }
++    const { data: existing, error: lookupError } = await supabase
++      .from('comment_reactions')
++      .select('comment_id')
++      .eq('comment_id', commentId)
++      .eq('user_id', currentUserId)
++      .maybeSingle();
++
++    if (lookupError) {
++      showToast('Não foi possível verificar a tua curtida. Tenta novamente.', 'error');
++      return;
++    }
++
++    const result = existing
++      ? await supabase.from('comment_reactions').delete().match({ comment_id: commentId, user_id: currentUserId })
++      : await supabase.from('comment_reactions').insert({ comment_id: commentId, user_id: currentUserId, reaction: 'like' });
++
++    if (result.error) {
++      showToast(result.error.message || 'Não foi possível atualizar a curtida.', 'error');
++      return;
++    }
++    await loadCommentsData();
+   };
+ 
+   const handleDeleteComment = async (commentId: string) => {
+@@ -1682,8 +1730,12 @@
+     await loadCommentsData();
+   };
+ 
++  const readOnly = Boolean(video.post_status && video.post_status !== 'published');
++
+   return (
++    <div className="fixed inset-0 z-[220] bg-white overflow-y-auto" role="dialog" aria-modal="true" aria-label="Comentários do vídeo">
+     <CommentsScreen
++      readOnly={readOnly}
+       post={{
+         id: video.post_id || video.id,
+         author_id: video.author?.user_id || video.user_id,
+@@ -1708,5 +1760,6 @@
+       onDeleteComment={handleDeleteComment}
+       onSelectUser={onSelectUser}
+     />
++    </div>
+   );
+ }
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/functions/email-confirm/index.ts pkg/supabase/functions/email-confirm/index.ts
+--- a/supabase/functions/email-confirm/index.ts	1970-01-01 01:00:00.000000000 +0100
++++ b/supabase/functions/email-confirm/index.ts	2026-12-05 09:08:11.218154473 +0100
+@@ -0,0 +1,80 @@
++// @ts-nocheck
++/* =========================================================
++   supabase/functions/email-confirm/index.ts
++
++   Passo 2 do double opt-in: valida o token (comparando o hash),
++   verifica a expiração e passa o estado para "active".
++   Deploy: supabase functions deploy email-confirm --no-verify-jwt
++
++   Opcional: SITE_URL (redireciona para ?email_confirmed=1|0)
++   ========================================================= */
++
++import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
++
++const sha256Hex = async (value: string) => {
++  const buf = await crypto.subtle.digest(
++    "SHA-256",
++    new TextEncoder().encode(value)
++  );
++  return [...new Uint8Array(buf)]
++    .map((b) => b.toString(16).padStart(2, "0"))
++    .join("");
++};
++
++Deno.serve(async (req) => {
++  const siteUrl = Deno.env.get("SITE_URL");
++
++  const finish = (ok: boolean, message: string) => {
++    if (siteUrl) {
++      return Response.redirect(
++        `${siteUrl.replace(/\/$/, "")}/?email_confirmed=${ok ? 1 : 0}`,
++        302
++      );
++    }
++    return new Response(
++      `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KONECTA</title><body style="font-family:sans-serif;text-align:center;padding:3rem 1rem"><h2>${message}</h2>`,
++      {
++        status: ok ? 200 : 400,
++        headers: { "Content-Type": "text/html; charset=utf-8" },
++      }
++    );
++  };
++
++  try {
++    const token = new URL(req.url).searchParams.get("token") || "";
++    if (!/^[a-f0-9]{64}$/.test(token)) {
++      return finish(false, "Link de confirmação inválido.");
++    }
++
++    const supabase = createClient(
++      Deno.env.get("SUPABASE_URL")!,
++      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
++      { auth: { persistSession: false, autoRefreshToken: false } }
++    );
++
++    const tokenHash = await sha256Hex(token);
++
++    // Atualização atómica: só confirma se o token existe, não expirou e está pendente.
++    const { data, error } = await supabase
++      .from("email_subscribers")
++      .update({
++        status: "active",
++        consented_at: new Date().toISOString(),
++        confirmation_token_hash: null,
++        confirmation_expires_at: null,
++      })
++      .eq("confirmation_token_hash", tokenHash)
++      .eq("status", "pending")
++      .gt("confirmation_expires_at", new Date().toISOString())
++      .select("id");
++
++    if (error) return finish(false, "Não foi possível confirmar agora.");
++    if (!data || data.length === 0) {
++      return finish(false, "Link inválido ou expirado. Pede um novo.");
++    }
++
++    return finish(true, "Subscrição confirmada. Obrigado!");
++  } catch {
++    return finish(false, "Não foi possível confirmar agora.");
++  }
++});
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/functions/email-subscribe/index.ts pkg/supabase/functions/email-subscribe/index.ts
+--- a/supabase/functions/email-subscribe/index.ts	1970-01-01 01:00:00.000000000 +0100
++++ b/supabase/functions/email-subscribe/index.ts	2026-12-05 09:08:11.218451211 +0100
+@@ -0,0 +1,229 @@
++// @ts-nocheck
++/* =========================================================
++   supabase/functions/email-subscribe/index.ts
++
++   Passo 1 do double opt-in: regista o email como "pending",
++   guarda apenas o HASH do token e envia o link de confirmação.
++   Deploy: supabase functions deploy email-subscribe --no-verify-jwt
++
++   Secrets: RESEND_API_KEY, RESEND_FROM_EMAIL
++   Opcional: CONSENT_IP_SALT, POLICY_VERSION
++   ========================================================= */
++
++import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
++
++const corsHeaders = {
++  "Access-Control-Allow-Origin": "*",
++  "Access-Control-Allow-Headers":
++    "authorization, x-client-info, apikey, content-type",
++  "Access-Control-Allow-Methods": "POST, OPTIONS",
++};
++
++const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
++
++const sha256Hex = async (value: string) => {
++  const buf = await crypto.subtle.digest(
++    "SHA-256",
++    new TextEncoder().encode(value)
++  );
++  return [...new Uint8Array(buf)]
++    .map((b) => b.toString(16).padStart(2, "0"))
++    .join("");
++};
++
++async function verifyTurnstile(token: string, secret: string, remoteIp?: string) {
++  if (!token || !secret) return false;
++  const form = new FormData();
++  form.set("secret", secret);
++  form.set("response", token);
++  if (remoteIp) form.set("remoteip", remoteIp);
++  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
++    method: "POST",
++    body: form,
++  });
++  if (!response.ok) return false;
++  const result = await response.json().catch(() => ({}));
++  return result.success === true && ["konectaangola.online", "www.konectaangola.online", "localhost", "127.0.0.1"].includes(String(result.hostname || ""));
++}
++
++const escapeHtml = (s: string) =>
++  s.replace(/[&<>"']/g, (c) =>
++    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
++  );
++
++Deno.serve(async (req) => {
++  if (req.method === "OPTIONS") {
++    return new Response("ok", { headers: corsHeaders });
++  }
++
++  const respond = (data: unknown, status = 200) =>
++    new Response(JSON.stringify(data), {
++      status,
++      headers: { ...corsHeaders, "Content-Type": "application/json" },
++    });
++
++  try {
++    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
++    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
++    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
++    const resendKey = Deno.env.get("RESEND_API_KEY");
++    const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
++    const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
++
++    if (!resendKey || !fromEmail) {
++      return respond({ error: "Configuração do Resend incompleta." }, 500);
++    }
++
++    const body = await req.json().catch(() => ({}));
++    if (!turnstileSecret) return respond({ error: "Proteção anti-bot não configurada no servidor." }, 503);
++    const clientIp = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
++    const captchaOk = await verifyTurnstile(String(body.turnstileToken || ""), turnstileSecret, clientIp || undefined);
++    if (!captchaOk) return respond({ error: "Verificação de segurança inválida ou expirada. Tenta novamente." }, 403);
++    const email = String(body.email || "").trim().toLowerCase();
++    const firstName = String(body.first_name || "").trim().slice(0, 100) || null;
++    const lastName = String(body.last_name || "").trim().slice(0, 100) || null;
++    const consentSource =
++      String(body.consent_source || "web").trim().slice(0, 50);
++
++    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
++      return respond({ error: "Email inválido." }, 400);
++    }
++
++    const supabase = createClient(supabaseUrl, serviceKey, {
++      auth: { persistSession: false, autoRefreshToken: false },
++    });
++
++    // Se houver sessão, associa a subscrição ao utilizador autenticado.
++    let userId: string | null = null;
++    const bearer = (req.headers.get("Authorization") || "")
++      .replace("Bearer ", "")
++      .trim();
++    if (bearer && bearer !== anonKey) {
++      const { data } = await supabase.auth.getUser(bearer);
++      userId = data?.user?.id ?? null;
++    }
++
++    const { data: existing } = await supabase
++      .from("email_subscribers")
++      .select("id, status")
++      .ilike("email", email)
++      .maybeSingle();
++
++    // Resposta genérica: não revela se o email já estava subscrito.
++    const genericOk = {
++      success: true,
++      message: "Se o email for válido, enviámos um link de confirmação.",
++    };
++
++    if (existing?.status === "active") return respond(genericOk);
++    if (existing && ["bounced", "complained"].includes(existing.status)) {
++      return respond(genericOk);
++    }
++
++    const rawToken = [...crypto.getRandomValues(new Uint8Array(32))]
++      .map((b) => b.toString(16).padStart(2, "0"))
++      .join("");
++    const tokenHash = await sha256Hex(rawToken);
++    const expiresAt = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
++
++    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
++    const ipHash = ip
++      ? await sha256Hex(`${Deno.env.get("CONSENT_IP_SALT") || ""}${ip}`)
++      : null;
++
++    const payload = {
++      email,
++      first_name: firstName,
++      last_name: lastName,
++      status: "pending",
++      consent_source: consentSource,
++      consent_ip_hash: ipHash,
++      policy_version: Deno.env.get("POLICY_VERSION") || null,
++      confirmation_token_hash: tokenHash,
++      confirmation_expires_at: expiresAt,
++      unsubscribed_at: null,
++      ...(userId ? { user_id: userId } : {}),
++    };
++
++    const { error: writeError } = existing
++      ? await supabase.from("email_subscribers").update(payload).eq("id", existing.id)
++      : await supabase.from("email_subscribers").insert(payload);
++
++    if (writeError) {
++      return respond({ error: "Não foi possível registar a subscrição." }, 500);
++    }
++
++    const link = `${supabaseUrl}/functions/v1/email-confirm?token=${rawToken}`;
++    const greeting = firstName ? `Olá, ${escapeHtml(firstName)}!` : "Olá!";
++
++    const response = await fetch("https://api.resend.com/emails", {
++      method: "POST",
++      headers: {
++        Authorization: `Bearer ${resendKey}`,
++        "Content-Type": "application/json",
++      },
++      body: JSON.stringify({
++        from: `KONECTA <${fromEmail}>`,
++        to: [email],
++        subject: "Confirma a tua subscrição na KONECTA",
++        text: `${firstName ? `Olá, ${firstName}!` : "Olá!"}\n\nObrigado por quereres acompanhar a KONECTA. Para confirmares que este endereço de email é teu e ativares a subscrição, abre o link: ${link}\n\nEste link é válido durante 24 horas. Se não pediste esta subscrição, podes ignorar esta mensagem.\n\nKONECTA — Ligamos-te ao que importa.\nhttps://konectaangola.online`,
++        html: `<!doctype html>
++<html lang="pt">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta name="color-scheme" content="light">
++  <title>Confirma a tua subscrição | KONECTA</title>
++</head>
++<body style="margin:0;padding:0;background-color:#f3f6fb;font-family:Arial,Helvetica,sans-serif;color:#172033;">
++  <div style="display:none;font-size:1px;color:#f3f6fb;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
++    Só falta confirmares o teu email para receberes novidades da KONECTA.
++  </div>
++  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f6fb;padding:32px 12px;">
++    <tr><td align="center">
++      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #e5eaf2;border-radius:18px;overflow:hidden;">
++        <tr><td align="center" style="padding:0;background:#0b1f3a;">
++          <a href="https://konectaangola.online" target="_blank" style="display:block;text-decoration:none;">
++            <img src="https://pub-1254e1eb3a2d4f5c862358bd53521486.r2.dev/Emails/file_0000000048e081f4b8e6153888da12ba.png" width="600" alt="KONECTA — Ligamos-te ao que importa" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
++          </a>
++          <div style="padding:17px 20px 19px;color:#ffffff;font-size:12px;line-height:1.5;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Ligamos-te ao que importa</div>
++        </td></tr>
++        <tr><td style="padding:38px 34px 18px;">
++          <div style="width:54px;height:54px;line-height:54px;text-align:center;border-radius:50%;background:#eaf2ff;color:#1877F2;font-size:27px;margin:0 0 22px;">✉</div>
++          <p style="margin:0 0 12px;color:#1877F2;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;">Confirmação de subscrição</p>
++          <h1 style="margin:0 0 17px;color:#172033;font-size:29px;line-height:1.2;font-weight:800;">Estamos quase ligados!</h1>
++          <p style="margin:0 0 15px;color:#344054;font-size:16px;line-height:1.7;">${greeting}</p>
++          <p style="margin:0 0 25px;color:#526174;font-size:15px;line-height:1.75;">Obrigado por quereres acompanhar a <strong style="color:#172033;">KONECTA</strong>. Para confirmares que este endereço de email é teu e começares a receber as nossas novidades, notícias e conteúdos, basta clicares no botão abaixo.</p>
++          <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;"><tr><td align="center" bgcolor="#1877F2" style="border-radius:10px;">
++            <a href="${link}" target="_blank" style="display:inline-block;padding:16px 30px;border:1px solid #1877F2;border-radius:10px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">CONFIRMAR SUBSCRIÇÃO</a>
++          </td></tr></table>
++          <p style="margin:0 0 8px;color:#718096;font-size:12px;line-height:1.6;">O botão não funciona? Copia e cola este endereço no teu navegador:</p>
++          <p style="margin:0 0 25px;word-break:break-all;font-size:12px;line-height:1.6;"><a href="${link}" style="color:#1877F2;text-decoration:underline;">${link}</a></p>
++          <div style="padding:15px 17px;background:#f6f8fc;border:1px solid #e8edf5;border-radius:10px;">
++            <p style="margin:0;color:#657286;font-size:12px;line-height:1.7;"><strong style="color:#344054;">Por segurança:</strong> este link é válido durante 24 horas e só pode ser utilizado uma vez. Se não pediste esta subscrição, ignora esta mensagem — não receberás emails.</p>
++          </div>
++        </td></tr>
++        <tr><td align="center" style="padding:24px 28px 28px;background:#fbfcfe;border-top:1px solid #edf1f7;">
++          <p style="margin:0 0 8px;color:#344054;font-size:13px;font-weight:700;">KONECTA</p>
++          <p style="margin:0 0 12px;color:#8792a2;font-size:12px;line-height:1.6;">Ligamos-te ao que importa.</p>
++          <a href="https://konectaangola.online" style="color:#1877F2;font-size:12px;text-decoration:none;">konectaangola.online</a>
++          <p style="margin:14px 0 0;color:#a0a9b6;font-size:11px;line-height:1.5;">Esta é uma mensagem automática. Por favor, não respondas a este email.</p>
++        </td></tr>
++      </table>
++      <p style="margin:18px 0 0;color:#a0a9b6;font-size:11px;line-height:1.5;text-align:center;">© KONECTA. Todos os direitos reservados.</p>
++    </td></tr>
++  </table>
++</body>
++</html>`, 
++      }),
++    });
++
++    if (!response.ok) {
++      return respond({ error: "Não foi possível enviar o email de confirmação." }, 502);
++    }
++
++    return respond(genericOk);
++  } catch (error) {
++    return respond({ error: String(error) }, 500);
++  }
++});
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/functions/send-email-campaign/index.ts pkg/supabase/functions/send-email-campaign/index.ts
+--- a/supabase/functions/send-email-campaign/index.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/supabase/functions/send-email-campaign/index.ts	2026-12-05 09:08:11.221574906 +0100
+@@ -1,193 +1,107 @@
+-// @ts-nocheck
+-/* =========================================================
+-   supabase/functions/send-email-campaign/index.ts
+-
+-   Configurar no Supabase:
+-   RESEND_API_KEY
+-   RESEND_FROM_EMAIL
+-   SUBSCRIBERS_EMAIL_COLUMN=email
+-   SUBSCRIBERS_CONSENT_COLUMN=consent
+-   SUBSCRIBERS_CONSENT_VALUE=true
+-   ========================================================= */
+-
++import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+ 
+-const corsHeaders = {
++const cors = {
+   "Access-Control-Allow-Origin": "*",
+-  "Access-Control-Allow-Headers":
+-    "authorization, x-client-info, apikey, content-type",
++  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+   "Access-Control-Allow-Methods": "POST, OPTIONS",
+ };
+ 
+-Deno.serve(async (req) => {
+-  if (req.method === "OPTIONS") {
+-    return new Response("ok", { headers: corsHeaders });
+-  }
+-
+-  const respond = (data: unknown, status = 200) =>
+-    new Response(JSON.stringify(data), {
++Deno.serve(async (req: Request) => {
++  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
++  const json = (body: unknown, status = 200) =>
++    new Response(JSON.stringify(body), {
+       status,
+-      headers: { ...corsHeaders, "Content-Type": "application/json" },
++      headers: { ...cors, "Content-Type": "application/json" },
+     });
+ 
+   try {
+-    const authHeader = req.headers.get("Authorization");
+-    if (!authHeader) return respond({ error: "Não autorizado." }, 401);
++    if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
++
++    const authorization = req.headers.get("Authorization");
++    if (!authorization) return json({ error: "Sessão não encontrada." }, 401);
+ 
+-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
++    const url = Deno.env.get("SUPABASE_URL");
++    const anon = Deno.env.get("SUPABASE_ANON_KEY");
++    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+     const resendKey = Deno.env.get("RESEND_API_KEY");
+-    const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
++    const from = Deno.env.get("RESEND_FROM_EMAIL");
+ 
+-    if (!resendKey || !fromEmail) {
+-      return respond({ error: "Configuração do Resend incompleta." }, 500);
+-    }
++    if (!url || !anon || !service) return json({ error: "Configuração Supabase incompleta." }, 500);
++    if (!resendKey || !from) return json({ error: "Falta configurar RESEND_API_KEY ou RESEND_FROM_EMAIL nos secrets da Edge Function." }, 500);
+ 
+-    const token = authHeader.replace("Bearer ", "").trim();
+-    const userClient = createClient(supabaseUrl, anonKey || serviceKey, {
+-      global: { headers: { Authorization: `Bearer ${token}` } },
+-      auth: { persistSession: false, autoRefreshToken: false },
+-    });
+-    const supabase = createClient(supabaseUrl, serviceKey, {
++    const userClient = createClient(url, anon, {
++      global: { headers: { Authorization: authorization } },
+       auth: { persistSession: false, autoRefreshToken: false },
+     });
++    const { data: authData, error: authError } = await userClient.auth.getUser();
++    if (authError || !authData.user) return json({ error: "Sessão inválida. Entra novamente na KONECTA." }, 401);
+ 
+-    const { data: userData, error: userError } =
+-      await userClient.auth.getUser(token);
++    const { data: admin, error: adminError } = await userClient.rpc("is_konecta_admin");
++    if (adminError) return json({ error: "Não foi possível validar as permissões administrativas.", details: adminError.message }, 403);
++    if (admin !== true) return json({ error: "Apenas administradores podem enviar campanhas." }, 403);
++
++    const { subject, html } = await req.json();
++    if (typeof subject !== "string" || !subject.trim() || typeof html !== "string" || !html.trim()) {
++      return json({ error: "Assunto e conteúdo HTML são obrigatórios." }, 400);
++    }
++    if (subject.length > 200 || html.length > 100000) return json({ error: "A campanha excede o limite permitido." }, 400);
++
++    const adminClient = createClient(url, service, { auth: { persistSession: false } });
++    const { data: subscribers, error: listError } = await adminClient
++      .from("email_subscribers")
++      .select("id,email,status,consented_at,unsubscribed_at")
++      .eq("status", "active")
++      .not("consented_at", "is", null)
++      .is("unsubscribed_at", null)
++      .limit(5000);
++
++    if (listError) return json({ error: "Erro ao consultar subscritores.", details: listError.message }, 500);
++
++    const unique = [...new Map((subscribers || [])
++      .filter((s: {email: string}) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))
++      .map((s: {id: string,email: string}) => [s.email.toLowerCase(), s])).values()];
+ 
+-    if (userError || !userData.user) {
+-      return respond({ error: "Sessão inválida." }, 401);
+-    }
+-
+-    let isAdmin = false;
+-    try {
+-      const { data: rpcAdmin } = await userClient.rpc("is_konecta_admin");
+-      if (rpcAdmin === true) isAdmin = true;
+-    } catch {
+-      // Fallback below
+-    }
+-
+-    if (!isAdmin) {
+-      const { data: roleRows } = await supabase
+-        .from("user_roles")
+-        .select("role")
+-        .eq("user_id", userData.user.id)
+-        .in("role", ["admin", "super_admin"])
+-        .limit(1);
+-      isAdmin = Array.isArray(roleRows) && roleRows.length > 0;
+-    }
+-
+-    if (!isAdmin) {
+-      return respond(
+-        { error: "Apenas administradores podem enviar campanhas." },
+-        403
+-      );
+-    }
+-
+-    const body = await req.json();
+-    const subject = String(body.subject || "").trim();
+-    const html = String(body.html || "").trim();
+-
+-    if (!subject || !html) {
+-      return respond({ error: "Assunto e conteúdo são obrigatórios." }, 400);
+-    }
+-
+-    if (subject.length > 200 || html.length > 100000) {
+-      return respond(
+-        { error: "O conteúdo excede o limite permitido." },
+-        400
+-      );
+-    }
+-
+-    const emailColumn =
+-      Deno.env.get("SUBSCRIBERS_EMAIL_COLUMN") || "email";
+-    const consentColumn =
+-      Deno.env.get("SUBSCRIBERS_CONSENT_COLUMN") || "consent";
+-    const consentValue =
+-      Deno.env.get("SUBSCRIBERS_CONSENT_VALUE") || "true";
+-
+-    // Carrega os subscritores diretamente do banco.
+-    // O consentimento é validado no servidor, nunca pelo navegador.
+-    const { data: subscribers, error: subscribersError } =
+-      await supabase.from("email_subscribers").select("*");
+-
+-    if (subscribersError) {
+-      return respond(
+-        {
+-          error: "Não foi possível consultar os subscritores.",
+-          details: subscribersError.message,
+-        },
+-        500
+-      );
+-    }
+-
+-    const recipients = (subscribers || [])
+-      .filter((subscriber: Record<string, unknown>) => {
+-        const email = subscriber[emailColumn];
+-        const consent = subscriber[consentColumn];
+-
+-        return (
+-          typeof email === "string" &&
+-          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+-          String(consent).toLowerCase() === consentValue.toLowerCase()
+-        );
+-      })
+-      .map((subscriber: Record<string, unknown>) =>
+-        String(subscriber[emailColumn]).trim()
+-      );
+-
+-    const uniqueRecipients = [...new Set(recipients)];
+-
+-    if (!uniqueRecipients.length) {
+-      return respond(
+-        {
+-          error:
+-            "Não existem subscritores elegíveis. Verifica as colunas de email e consentimento.",
+-        },
+-        400
+-      );
+-    }
++    if (!unique.length) return json({ error: "Não existem subscritores ativos com consentimento confirmado." }, 400);
+ 
+     let sent = 0;
+     const failures: string[] = [];
+-
+-    // Envio individual para identificar falhas por destinatário.
+-    for (const email of uniqueRecipients) {
++    for (const subscriber of unique) {
+       try {
+         const response = await fetch("https://api.resend.com/emails", {
+           method: "POST",
+-          headers: {
+-            Authorization: `Bearer ${resendKey}`,
+-            "Content-Type": "application/json",
+-          },
++          headers: { Authorization: "Bearer " + resendKey, "Content-Type": "application/json" },
+           body: JSON.stringify({
+-            from: `KONECTA <${fromEmail}>`,
+-            to: [email],
+-            subject,
++            from: "KONECTA <" + from + ">",
++            to: [subscriber.email],
++            subject: subject.trim(),
+             html,
+-          }),
++            headers: {
++              "List-Unsubscribe": "<https://www.konectaangola.online/cancelar-inscricao>",
++              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"
++            }
++          })
+         });
+-
+-        if (!response.ok) {
+-          const errorText = await response.text();
+-          failures.push(`${email}: ${errorText.slice(0, 300)}`);
+-        } else {
++        if (response.ok) {
+           sent++;
++        } else {
++          const detail = await response.text();
++          failures.push(subscriber.email + ": " + detail.slice(0, 180));
+         }
+-      } catch (error) {
+-        failures.push(`${email}: ${String(error)}`);
++      } catch (e) {
++        failures.push(subscriber.email + ": " + String(e).slice(0, 180));
+       }
+     }
+ 
+-    return respond({
++    return json({
+       success: failures.length === 0,
+-      total: uniqueRecipients.length,
++      total: unique.length,
+       sent,
+       failed: failures.length,
+-      failures: failures.slice(0, 20),
++      failures: failures.slice(0, 10)
+     });
+-  } catch (error) {
+-    return respond({ error: String(error) }, 500);
++  } catch (e) {
++    console.error("send-email-campaign error:", e);
++    return json({ error: "Erro interno ao processar campanha.", details: String(e) }, 500);
+   }
+ });
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/functions/send-push/index.ts pkg/supabase/functions/send-push/index.ts
+--- a/supabase/functions/send-push/index.ts	2026-12-04 13:07:50.000000000 +0100
++++ b/supabase/functions/send-push/index.ts	2026-12-05 09:08:11.218239914 +0100
+@@ -9,22 +9,17 @@
+ };
+ 
+ serve(async (req) => {
+-  if (req.method === "OPTIONS") {
+-    return new Response("ok", { headers: corsHeaders });
+-  }
++  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+ 
+   try {
+     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+     const pushWebhookSecret = Deno.env.get("PUSH_WEBHOOK_SECRET") ?? "";
+-
+     const authHeader = req.headers.get("Authorization");
+     const xPushSecret = req.headers.get("x-push-secret");
+-
+     const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.substring(7).trim() : null;
+ 
+     const isAuthorizedServiceRole = Boolean(serviceRoleKey && bearerToken && bearerToken === serviceRoleKey);
+     const isAuthorizedWebhookSecret = Boolean(pushWebhookSecret && xPushSecret && xPushSecret === pushWebhookSecret);
+-
+     if (!isAuthorizedServiceRole && !isAuthorizedWebhookSecret) {
+       return new Response(JSON.stringify({ error: "Não autorizado" }), {
+         status: 401,
+@@ -32,13 +27,15 @@
+       });
+     }
+ 
+-    const supabaseClient = createClient(
+-      Deno.env.get("SUPABASE_URL") ?? "",
+-      serviceRoleKey
+-    );
++    if (!serviceRoleKey) {
++      return new Response(JSON.stringify({ error: "SUPABASE_SERVICE_ROLE_KEY não configurada." }), {
++        status: 503,
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
++    }
+ 
++    const supabaseClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceRoleKey);
+     const { user_id, title, body, icon, url } = await req.json();
+-
+     if (!user_id || !title) {
+       return new Response(JSON.stringify({ error: "Parâmetros user_id e title são obrigatórios" }), {
+         status: 400,
+@@ -46,36 +43,33 @@
+       });
+     }
+ 
+-    // Fetch user active push devices from push_devices table
+     const { data: devices, error } = await supabaseClient
+       .from("push_devices")
+       .select("*")
+       .eq("user_id", user_id)
+       .eq("enabled", true);
++    if (error) throw error;
+ 
+-    if (error) {
+-      throw error;
++    if (!devices?.length) {
++      return new Response(JSON.stringify({ success: true, count: 0, results: [] }), {
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
+     }
+ 
+     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
+     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
+-    const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:suporte@konecta.ao";
+-
++    const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:suporte@konectaangola.online";
+     if (!vapidPublicKey || !vapidPrivateKey) {
+-      return new Response(
+-        JSON.stringify({
+-          message: "Chaves VAPID não configuradas nas Secrets da Supabase Edge Function.",
+-          success: false
+-        }),
+-        {
+-          status: 200,
+-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+-        }
+-      );
++      return new Response(JSON.stringify({
++        success: false,
++        message: "Chaves VAPID não configuradas nas Secrets da Supabase Edge Function."
++      }), {
++        status: 503,
++        headers: { ...corsHeaders, "Content-Type": "application/json" },
++      });
+     }
+ 
+     webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+-
+     const payload = JSON.stringify({
+       title,
+       body: body || "",
+@@ -83,37 +77,41 @@
+       url: url || "/"
+     });
+ 
+-    const sendResults = await Promise.allSettled(
+-      (devices || []).map(async (device) => {
+-        let pushSubscription;
+-        try {
+-          pushSubscription = typeof device.device_token === "string" 
+-            ? JSON.parse(device.device_token) 
+-            : device.device_token;
+-        } catch (e) {
+-          console.error("Device token JSON inválido:", device.device_token);
+-          return { id: device.id, status: "invalid_json" };
++    const sendResults = await Promise.allSettled(devices.map(async (device) => {
++      let pushSubscription;
++      try {
++        pushSubscription = typeof device.device_token === "string"
++          ? JSON.parse(device.device_token)
++          : device.device_token;
++      } catch {
++        return { id: device.id, status: "invalid_json" };
++      }
++
++      try {
++        await webpush.sendNotification(pushSubscription, payload);
++        return { id: device.id, status: "sent" };
++      } catch (err) {
++        if (err?.statusCode === 410 || err?.statusCode === 404) {
++          await supabaseClient.from("push_devices").delete().eq("id", device.id);
+         }
+-
+-        try {
+-          await webpush.sendNotification(pushSubscription, payload);
+-          return { id: device.id, status: "sent" };
+-        } catch (err: any) {
+-          if (err.statusCode === 410 || err.statusCode === 404) {
+-            // Remove expired subscription from push_devices by id
+-            await supabaseClient.from("push_devices").delete().eq("id", device.id);
+-          }
+-          throw err;
+-        }
+-      })
+-    );
+-
+-    return new Response(
+-      JSON.stringify({ success: true, count: sendResults.length, results: sendResults }),
+-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+-    );
+-  } catch (err: any) {
+-    return new Response(JSON.stringify({ error: err.message || "Erro interno no servidor push" }), {
++        throw err;
++      }
++    }));
++
++    const sent = sendResults.filter((item) => item.status === "fulfilled").length;
++    return new Response(JSON.stringify({
++      success: sent > 0,
++      count: sent,
++      attempted: sendResults.length,
++      results: sendResults.map((item) => item.status === "fulfilled"
++        ? item.value
++        : { status: "failed", reason: String(item.reason?.message || item.reason || "Erro push") })
++    }), {
++      status: sent > 0 ? 200 : 502,
++      headers: { ...corsHeaders, "Content-Type": "application/json" },
++    });
++  } catch (err) {
++    return new Response(JSON.stringify({ error: err?.message || "Erro interno no servidor push" }), {
+       status: 500,
+       headers: { ...corsHeaders, "Content-Type": "application/json" },
+     });
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/migrations/202612040001_email_subscribers_confirmation.sql pkg/supabase/migrations/202612040001_email_subscribers_confirmation.sql
+--- a/supabase/migrations/202612040001_email_subscribers_confirmation.sql	1970-01-01 01:00:00.000000000 +0100
++++ b/supabase/migrations/202612040001_email_subscribers_confirmation.sql	2026-12-05 09:08:11.218073079 +0100
+@@ -0,0 +1,15 @@
++alter table public.email_subscribers
++  add column if not exists confirmation_token_hash text,
++  add column if not exists confirmation_expires_at timestamptz;
++
++-- O utilizador autenticado só pode consultar a própria subscrição.
++alter table public.email_subscribers enable row level security;
++
++drop policy if exists "Users can read own email subscription"
++on public.email_subscribers;
++
++create policy "Users can read own email subscription"
++on public.email_subscribers
++for select
++to authenticated
++using (user_id = auth.uid());
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/migrations/20261204222521_push_devices_user_device_unique.sql pkg/supabase/migrations/20261204222521_push_devices_user_device_unique.sql
+--- a/supabase/migrations/20261204222521_push_devices_user_device_unique.sql	1970-01-01 01:00:00.000000000 +0100
++++ b/supabase/migrations/20261204222521_push_devices_user_device_unique.sql	2026-12-05 09:08:11.217778796 +0100
+@@ -0,0 +1,9 @@
++-- Match the unique conflict target used by useWebPush and allow the same
++-- browser/device token to be associated with more than one user account.
++-- RLS still limits each authenticated user to their own push_devices rows.
++ALTER TABLE public.push_devices
++  DROP CONSTRAINT IF EXISTS push_devices_device_token_key;
++
++ALTER TABLE public.push_devices
++  ADD CONSTRAINT push_devices_user_device_token_key
++  UNIQUE (user_id, device_token);
+diff -ruN -x node_modules -x .backups -x checkpoints -x '*.md' -x AI_STUDIO_PROMPT.txt orig/supabase/migrations/20261204222627_moderation_decide_guard_missing_content.sql pkg/supabase/migrations/20261204222627_moderation_decide_guard_missing_content.sql
+--- a/supabase/migrations/20261204222627_moderation_decide_guard_missing_content.sql	1970-01-01 01:00:00.000000000 +0100
++++ b/supabase/migrations/20261204222627_moderation_decide_guard_missing_content.sql	2026-12-05 09:08:11.217955113 +0100
+@@ -0,0 +1,151 @@
++CREATE OR REPLACE FUNCTION public.moderation_decide(
++  p_queue_id uuid,
++  p_decision text,
++  p_reason text
++)
++RETURNS jsonb
++LANGUAGE plpgsql
++SECURITY DEFINER
++SET search_path TO ''
++AS $function$
++DECLARE
++  v_caller uuid := auth.uid();
++  v_item public.content_moderation_queue%rowtype;
++  v_decision text := lower(trim(coalesce(p_decision, '')));
++  v_reason text := trim(coalesce(p_reason, ''));
++  v_new_queue_status text;
++  v_target_status text;
++  v_target_author uuid;
++  v_rows integer := 0;
++BEGIN
++  IF v_caller IS NULL OR NOT public.is_konecta_moderator() THEN
++    RAISE EXCEPTION 'Acesso restrito a moderadores/administradores.' USING ERRCODE = '42501';
++  END IF;
++
++  IF v_decision NOT IN ('approve', 'reject', 'escalate') THEN
++    RAISE EXCEPTION 'Decisão de moderação inválida.' USING ERRCODE = '22023';
++  END IF;
++
++  IF length(v_reason) < 3 THEN
++    IF v_decision = 'approve' THEN
++      v_reason := 'Aprovado pela moderação.';
++    ELSE
++      RAISE EXCEPTION 'Indica um motivo com pelo menos 3 caracteres.' USING ERRCODE = '22023';
++    END IF;
++  END IF;
++
++  SELECT q.* INTO v_item
++  FROM public.content_moderation_queue q
++  WHERE (q.id = p_queue_id OR q.content_id = p_queue_id)
++    AND q.status IN ('pending', 'assigned', 'escalated')
++  ORDER BY CASE WHEN q.id = p_queue_id THEN 0 ELSE 1 END, q.created_at DESC
++  LIMIT 1
++  FOR UPDATE;
++
++  IF NOT FOUND THEN
++    RAISE EXCEPTION 'Item pendente não encontrado. Atualiza a fila e tenta novamente.' USING ERRCODE = 'P0002';
++  END IF;
++
++  v_new_queue_status := CASE v_decision
++    WHEN 'approve' THEN 'approved'
++    WHEN 'reject' THEN 'rejected'
++    ELSE 'escalated'
++  END;
++  v_target_status := CASE v_decision
++    WHEN 'approve' THEN 'published'
++    WHEN 'reject' THEN 'removed'
++    ELSE NULL
++  END;
++
++  v_target_author := coalesce(v_item.content_author_id, v_item.submitted_by);
++
++  IF v_item.content_id IS NOT NULL AND v_target_status IS NOT NULL THEN
++    IF v_item.content_type IN ('organization_post', 'organization_posts') THEN
++      UPDATE public.organization_posts
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++
++    ELSIF v_item.content_type IN ('reel', 'reels') THEN
++      UPDATE public.reels
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++
++    ELSIF v_item.content_type IN ('post', 'posts', 'photo', 'story') THEN
++      UPDATE public.posts
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++
++    ELSIF v_item.content_type IN ('video', 'videos') THEN
++      UPDATE public.videos
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++
++    ELSIF v_item.content_type IN ('comment', 'post_comment', 'post_comments') THEN
++      UPDATE public.post_comments
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++
++    ELSIF v_item.content_type = 'reel_comment' THEN
++      RAISE EXCEPTION 'A moderação de comentários de Reels ainda não está configurada no esquema.' USING ERRCODE = '0A000';
++
++    ELSIF v_item.content_type IN ('idea', 'ideas') THEN
++      UPDATE public.ideas
++      SET status = v_target_status, updated_at = now()
++      WHERE id = v_item.content_id
++      RETURNING author_id INTO v_target_author;
++      GET DIAGNOSTICS v_rows = ROW_COUNT;
++    END IF;
++
++    IF v_rows = 0 THEN
++      RAISE EXCEPTION 'O conteúdo associado a este pedido já não existe ou o tipo não é suportado. Nada foi aprovado. Atualiza a fila.' USING ERRCODE = 'P0002';
++    END IF;
++  END IF;
++
++  UPDATE public.content_moderation_queue
++  SET status = v_new_queue_status,
++      decision_reason = v_reason,
++      reviewed_at = now(),
++      assigned_to = CASE WHEN v_decision = 'escalate' THEN assigned_to ELSE coalesce(assigned_to, v_caller) END,
++      priority = CASE WHEN v_decision = 'escalate' THEN greatest(coalesce(priority, 1), 9) ELSE priority END
++  WHERE id = v_item.id;
++
++  INSERT INTO public.moderation_actions
++    (moderator_id, target_type, target_id, action, reason, target_author_id, created_at)
++  VALUES
++    (v_caller, coalesce(v_item.content_type, 'post'),
++     coalesce(v_item.content_id, v_item.id), v_decision, v_reason,
++     v_target_author, now());
++
++  IF v_target_author IS NOT NULL AND v_decision IN ('approve', 'reject') THEN
++    BEGIN
++      INSERT INTO public.notifications
++        (user_id, actor_id, title, body, notification_type, target_type, target_id, created_at)
++      VALUES
++        (v_target_author, v_caller,
++         CASE WHEN v_decision = 'approve' THEN 'Conteúdo aprovado' ELSE 'Conteúdo removido pela moderação' END,
++         v_reason, 'moderation_decision', coalesce(v_item.content_type, 'post'),
++         coalesce(v_item.content_id, v_item.id), now());
++    EXCEPTION WHEN OTHERS THEN
++      RAISE WARNING 'Não foi possível criar a notificação de moderação: %', SQLERRM;
++    END;
++  END IF;
++
++  RETURN jsonb_build_object(
++    'success', true,
++    'queue_id', v_item.id,
++    'content_id', v_item.content_id,
++    'status', v_new_queue_status,
++    'target_status', v_target_status
++  );
++END;
++$function$;

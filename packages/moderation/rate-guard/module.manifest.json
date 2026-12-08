@@ -1,0 +1,28 @@
+{
+  "module_key": "moderation.client_rate_guard",
+  "name": "Controlo de Frequência Anti-Spam",
+  "description": "Limitador de janela deslizante em memória para prevenir rajadas de publicações, comentários e denúncias.",
+  "domain": "moderation",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T21:08:42.195Z",
+  "features": [
+    {
+      "feature_key": "moderation.sliding_window_rate_limit",
+      "name": "Limitador de Taxa por Janela Deslizante",
+      "description": "Bloqueia ações repetitivas acima do limite configurado dentro de uma janela temporal em memória.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.client_rate_guard",
+      "status": "active",
+      "acceptance_criteria": [
+        "Permitir ações até ao limite máximo dentro da janela temporal",
+        "Bloquear excedentes indicando tempo restante até à próxima tentativa"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/rateGuard.service.ts",
+      "testFile": "tests/rateGuard.test.ts"
+    }
+  ]
+}

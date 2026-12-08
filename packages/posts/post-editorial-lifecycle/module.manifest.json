@@ -1,0 +1,49 @@
+{
+  "module_key": "posts.post_editorial_lifecycle",
+  "name": "Máquina de Estados Editorial de Publicações",
+  "description": "Gere transições seguras entre rascunho, agendamento, publicação ativa, revisão e arquivo.",
+  "domain": "posts",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:30:17.228Z",
+  "features": [
+    {
+      "feature_key": "posts.post_editorial_lifecycle.core_engine",
+      "name": "Máquina de Estados de PostLifecycleRecord",
+      "description": "Executa transições determinísticas e auditáveis entre os estados permitidos de posts.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.post_editorial_lifecycle",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Publicação arquivada não regressa diretamente a rascunho sem restauração",
+        "Moderação pode mover published para under_review"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/postEditorialLifecycleStateMachine.service.ts",
+      "testFile": "tests/post-editorial-lifecycle.test.ts"
+    },
+    {
+      "feature_key": "posts.post_editorial_lifecycle.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de PostLifecycleRecord",
+      "description": "Processa conjuntos de registos de posts, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.post_editorial_lifecycle",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (posts.post_editorial_lifecycle)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "posts.post_editorial_lifecycle.core_engine"
+      ],
+      "entryPoint": "src/postEditorialLifecycleBatchAudit.service.ts",
+      "testFile": "tests/post-editorial-lifecycle.test.ts"
+    }
+  ]
+}

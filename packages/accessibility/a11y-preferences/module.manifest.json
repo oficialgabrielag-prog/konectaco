@@ -1,0 +1,29 @@
+{
+  "module_key": "accessibility.a11y_preferences",
+  "name": "Perfil de Preferências de Acessibilidade",
+  "description": "Normalização segura e geração de estilos de leitura e navegação acessível para a KONECTA.",
+  "domain": "accessibility",
+  "supabaseDomain": "core",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T19:13:36.625Z",
+  "features": [
+    {
+      "feature_key": "accessibility.reading_profile",
+      "name": "Normalização de Preferências de Leitura e Contraste",
+      "description": "Limita escala tipográfica, espaçamento de linha, alto contraste e redução de movimento em intervalos seguros.",
+      "domain": "accessibility",
+      "supabaseDomain": "core",
+      "module_key": "accessibility.a11y_preferences",
+      "status": "active",
+      "acceptance_criteria": [
+        "Limitar escala de fonte entre 0.85 e 1.60",
+        "Garantir valores padrão seguros para entradas parciais ou inválidas",
+        "Emitir atributos semânticos para leitor online e interface principal"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/a11yProfile.service.ts",
+      "testFile": "tests/a11yProfile.test.ts"
+    }
+  ]
+}

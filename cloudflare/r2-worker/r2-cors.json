@@ -1,0 +1,30 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://konectaangola.com",
+      "https://www.konectaangola.com",
+      "https://app.konectaangola.com",
+      "https://ais-pre-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app",
+      "https://ais-dev-6uqmefsdmczmfnw4nfbhmc-305525935745.europe-west2.run.app",
+      "http://localhost:3000"
+    ],
+    "AllowedMethods": [
+      "GET",
+      "HEAD",
+      "PUT"
+    ],
+    "AllowedHeaders": [
+      "Content-Type",
+      "Range",
+      "Authorization"
+    ],
+    "ExposeHeaders": [
+      "ETag",
+      "Content-Length",
+      "Content-Range",
+      "Accept-Ranges",
+      "Content-Type"
+    ],
+    "MaxAgeSeconds": 86400
+  }
+]

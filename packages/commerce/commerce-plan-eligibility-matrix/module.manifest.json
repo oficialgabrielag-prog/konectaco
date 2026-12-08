@@ -1,0 +1,49 @@
+{
+  "module_key": "commerce.commerce_plan_eligibility_matrix",
+  "name": "Avaliador de Elegibilidade de Planos e Benefícios",
+  "description": "Verifica limites de plano ativo sem centralizar a experiência social em monetização.",
+  "domain": "commerce",
+  "supabaseDomain": "commerce",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 32,
+  "createdAt": "2026-11-16T21:31:55.935Z",
+  "features": [
+    {
+      "feature_key": "commerce.commerce_plan_eligibility_matrix.core_engine",
+      "name": "Matriz de Políticas de PlanEntitlementContext",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em commerce.",
+      "domain": "commerce",
+      "supabaseDomain": "commerce",
+      "module_key": "commerce.commerce_plan_eligibility_matrix",
+      "status": "active",
+      "priority": 32,
+      "acceptance_criteria": [
+        "Subscrição expirada reverte para limites gratuitos padrão",
+        "Suspensão bloqueia benefícios pagos adicionais"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/commercePlanEligibilityMatrixPolicy.service.ts",
+      "testFile": "tests/commerce-plan-eligibility-matrix.test.ts"
+    },
+    {
+      "feature_key": "commerce.commerce_plan_eligibility_matrix.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de PlanEntitlementContext",
+      "description": "Processa conjuntos de registos de commerce, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "commerce",
+      "supabaseDomain": "commerce",
+      "module_key": "commerce.commerce_plan_eligibility_matrix",
+      "status": "active",
+      "priority": 30,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (commerce.commerce_plan_eligibility_matrix)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "commerce.commerce_plan_eligibility_matrix.core_engine"
+      ],
+      "entryPoint": "src/commercePlanEligibilityMatrixBatchAudit.service.ts",
+      "testFile": "tests/commerce-plan-eligibility-matrix.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "module_key": "book_reader.book_reader_bookmark_rollup",
+  "name": "Sincronizador de Progresso e Marcadores de Leitura",
+  "description": "Calcula percentagem real de leitura por capítulo/página e consolida marcadores do leitor online.",
+  "domain": "book_reader",
+  "supabaseDomain": "library",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 84,
+  "createdAt": "2026-11-16T21:31:55.910Z",
+  "features": [
+    {
+      "feature_key": "book_reader.book_reader_bookmark_rollup.core_engine",
+      "name": "Agregador de Métricas de ReadingProgressMetric",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para book_reader.",
+      "domain": "book_reader",
+      "supabaseDomain": "library",
+      "module_key": "book_reader.book_reader_bookmark_rollup",
+      "status": "active",
+      "priority": 84,
+      "acceptance_criteria": [
+        "Página atual limitada entre 0 e totalPages",
+        "Conclusão atingida apenas aos 100%"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/bookReaderBookmarkRollupRollup.service.ts",
+      "testFile": "tests/book-reader-bookmark-rollup.test.ts"
+    },
+    {
+      "feature_key": "book_reader.book_reader_bookmark_rollup.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ReadingProgressMetric",
+      "description": "Processa conjuntos de registos de book_reader, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "book_reader",
+      "supabaseDomain": "library",
+      "module_key": "book_reader.book_reader_bookmark_rollup",
+      "status": "active",
+      "priority": 82,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (book_reader.book_reader_bookmark_rollup)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "book_reader.book_reader_bookmark_rollup.core_engine"
+      ],
+      "entryPoint": "src/bookReaderBookmarkRollupBatchAudit.service.ts",
+      "testFile": "tests/book-reader-bookmark-rollup.test.ts"
+    }
+  ]
+}

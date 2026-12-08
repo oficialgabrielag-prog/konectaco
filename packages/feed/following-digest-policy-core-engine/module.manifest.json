@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.following_digest_policy_core_engine",
+  "name": "Resumo de Seguidos — Políticas de Acesso (Núcleo Base)",
+  "description": "Matriz de permissões e privacidade verificável para resumo de seguidos no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:06.851Z",
+  "features": [
+    {
+      "feature_key": "feed.following_digest_policy_core_engine.core_engine",
+      "name": "Matriz de Políticas de FollowingFeedSlice",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.following_digest_policy_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Prioriza criadores não lidos recentemente",
+        "Respeita limite máximo por autor"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/followingDigestPolicyCoreEnginePolicy.service.ts",
+      "testFile": "tests/following-digest-policy-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.following_digest_policy_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de FollowingFeedSlice",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.following_digest_policy_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.following_digest_policy_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.following_digest_policy_core_engine.core_engine"
+      ],
+      "entryPoint": "src/followingDigestPolicyCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/following-digest-policy-core-engine.test.ts"
+    }
+  ]
+}

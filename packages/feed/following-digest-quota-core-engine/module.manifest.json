@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.following_digest_quota_core_engine",
+  "name": "Resumo de Seguidos — Quotas e Anti-Abuso (Núcleo Base)",
+  "description": "Controlo de capacidade e janela anti-rajada para resumo de seguidos no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:06.850Z",
+  "features": [
+    {
+      "feature_key": "feed.following_digest_quota_core_engine.core_engine",
+      "name": "Controlador de Quotas de FollowingFeedSlice",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.following_digest_quota_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Prioriza criadores não lidos recentemente",
+        "Respeita limite máximo por autor"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/followingDigestQuotaCoreEngineQuota.service.ts",
+      "testFile": "tests/following-digest-quota-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.following_digest_quota_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de FollowingFeedSlice",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.following_digest_quota_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.following_digest_quota_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.following_digest_quota_core_engine.core_engine"
+      ],
+      "entryPoint": "src/followingDigestQuotaCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/following-digest-quota-core-engine.test.ts"
+    }
+  ]
+}

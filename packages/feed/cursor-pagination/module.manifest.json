@@ -1,0 +1,28 @@
+{
+  "module_key": "feed.cursor_pagination",
+  "name": "Motor de Paginação e Deduplicação do Feed",
+  "description": "Paginação baseada em cursor temporal, deduplicação por ID e limites seguros para redes móveis.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "createdAt": "2026-11-16T21:08:42.183Z",
+  "features": [
+    {
+      "feature_key": "feed.cursor_dedup_window",
+      "name": "Janela de Cursor e Deduplicação Cronológica",
+      "description": "Mescla páginas do feed sem duplicar publicações nem perder a ordenação por data.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.cursor_pagination",
+      "status": "active",
+      "acceptance_criteria": [
+        "Limitar tamanho de página entre 1 e 50 registos",
+        "Mesclar páginas mantendo o primeiro registo único por id e ordenação decrescente"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/cursorWindow.service.ts",
+      "testFile": "tests/cursorWindow.test.ts"
+    }
+  ]
+}

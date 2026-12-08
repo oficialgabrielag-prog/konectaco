@@ -1,0 +1,49 @@
+{
+  "module_key": "reels.reel_retention_scorer",
+  "name": "Avaliador de Retenção e Conclusão de Reels",
+  "description": "Mede taxa real de conclusão, repetições e partilhas de vídeos curtos sem métricas artificiais.",
+  "domain": "reels",
+  "supabaseDomain": "reels",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:30:17.232Z",
+  "features": [
+    {
+      "feature_key": "reels.reel_retention_scorer.core_engine",
+      "name": "Motor de Pontuação de ReelPlaybackSample",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para reels.",
+      "domain": "reels",
+      "supabaseDomain": "reels",
+      "module_key": "reels.reel_retention_scorer",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Tempo assistido normalizado à duração real do vídeo",
+        "Rejeita amostras negativas ou duração zero"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/reelRetentionScorerScorer.service.ts",
+      "testFile": "tests/reel-retention-scorer.test.ts"
+    },
+    {
+      "feature_key": "reels.reel_retention_scorer.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ReelPlaybackSample",
+      "description": "Processa conjuntos de registos de reels, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "reels",
+      "supabaseDomain": "reels",
+      "module_key": "reels.reel_retention_scorer",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (reels.reel_retention_scorer)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "reels.reel_retention_scorer.core_engine"
+      ],
+      "entryPoint": "src/reelRetentionScorerBatchAudit.service.ts",
+      "testFile": "tests/reel-retention-scorer.test.ts"
+    }
+  ]
+}

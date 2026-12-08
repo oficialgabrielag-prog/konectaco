@@ -1,0 +1,49 @@
+{
+  "module_key": "posts.carousel_composer_quota_core_engine",
+  "name": "Compositor de Carrossel Multimédia — Quotas e Anti-Abuso (Núcleo Base)",
+  "description": "Controlo de capacidade e janela anti-rajada para compositor de carrossel multimédia no domínio posts.",
+  "domain": "posts",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 97,
+  "createdAt": "2026-11-16T21:35:41.248Z",
+  "features": [
+    {
+      "feature_key": "posts.carousel_composer_quota_core_engine.core_engine",
+      "name": "Controlador de Quotas de PostCarouselSlide",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para posts.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.carousel_composer_quota_core_engine",
+      "status": "active",
+      "priority": 97,
+      "acceptance_criteria": [
+        "Índice sequencial sem lacunas",
+        "Máximo de 10 slides por publicação"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/carouselComposerQuotaCoreEngineQuota.service.ts",
+      "testFile": "tests/carousel-composer-quota-core-engine.test.ts"
+    },
+    {
+      "feature_key": "posts.carousel_composer_quota_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de PostCarouselSlide",
+      "description": "Processa conjuntos de registos de posts, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "posts",
+      "supabaseDomain": "social",
+      "module_key": "posts.carousel_composer_quota_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (posts.carousel_composer_quota_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "posts.carousel_composer_quota_core_engine.core_engine"
+      ],
+      "entryPoint": "src/carouselComposerQuotaCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/carousel-composer-quota-core-engine.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "module_key": "i18n.i18n_pt_ao_formatter",
+  "name": "Formatador Regional e Pluralizador PT-AO",
+  "description": "Normaliza datas relativas, numerais e flexões de plural em Português de Angola e Inglês.",
+  "domain": "i18n",
+  "supabaseDomain": "core",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 74,
+  "createdAt": "2026-11-16T21:31:55.934Z",
+  "features": [
+    {
+      "feature_key": "i18n.i18n_pt_ao_formatter.core_engine",
+      "name": "Normalizador e Analisador de LocaleMessageSpec",
+      "description": "Extrai e sanitiza atributos estruturados com segurança em i18n.",
+      "domain": "i18n",
+      "supabaseDomain": "core",
+      "module_key": "i18n.i18n_pt_ao_formatter",
+      "status": "active",
+      "priority": 74,
+      "acceptance_criteria": [
+        "Count igual a 1 usa singular e restantes usam plural",
+        "Locale padrão é pt-AO"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/i18nPtAoFormatterParser.service.ts",
+      "testFile": "tests/i18n-pt-ao-formatter.test.ts"
+    },
+    {
+      "feature_key": "i18n.i18n_pt_ao_formatter.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de LocaleMessageSpec",
+      "description": "Processa conjuntos de registos de i18n, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "i18n",
+      "supabaseDomain": "core",
+      "module_key": "i18n.i18n_pt_ao_formatter",
+      "status": "active",
+      "priority": 72,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (i18n.i18n_pt_ao_formatter)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "i18n.i18n_pt_ao_formatter.core_engine"
+      ],
+      "entryPoint": "src/i18nPtAoFormatterBatchAudit.service.ts",
+      "testFile": "tests/i18n-pt-ao-formatter.test.ts"
+    }
+  ]
+}

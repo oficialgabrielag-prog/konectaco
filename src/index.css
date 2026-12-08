@@ -1,0 +1,530 @@
+@import "tailwindcss";
+@import "./components/KonectaComments.css";
+@import "./pages/CommunitiesDesign.css";
+
+@theme {
+  --color-konecta-navy: #123B83;
+  --color-konecta-primary: #1877F2;
+  --color-konecta-gold: #1877F2;
+  --color-konecta-bg: #F0F2F5;
+  --color-konecta-surface: #FFFFFF;
+  --color-konecta-text: #1C1E21;
+  --color-konecta-muted: #65676B;
+  --color-konecta-border: #E4E6EB;
+}
+
+/* ==========================================
+   KONECTA — DESIGN GLOBAL 2026
+   Interface social limpa, natural e responsiva
+   ========================================== */
+
+:root {
+  --primary: #1877F2;
+  --primary-dark: #0866D1;
+  --navy: #123B83;
+  --background: #F0F2F5;
+  --surface: #FFFFFF;
+  --text: #1C1E21;
+  --muted: #65676B;
+  --border: #E4E6EB;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  --k-primary: #1877F2;
+  --k-primary-dark: #0861D1;
+  --k-navy: #123B83;
+  --k-background: #F0F2F5;
+  --k-surface: #FFFFFF;
+  --k-text: #1C1E21;
+  --k-muted: #65676B;
+  --k-border: #E4E6EB;
+  --k-radius: 12px;
+  --k-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15.5px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input, textarea, select, [contenteditable="true"], .select-text {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button, a, [role="button"], nav, header, label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+#root {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+/* Safe Areas & Mobile Scrollbars */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.hide-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar,
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 1024px) {
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 768px) {
+    input, textarea, select {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+/* Global Surfaces & Contrast Safety */
+.bg-konecta-gold.text-konecta-navy,
+.hover\:bg-konecta-gold:hover {
+  color: #FFFFFF !important;
+}
+
+/* Cabeçalho */
+.app-header,
+.main-header,
+.top-header {
+  background: #FFFFFF !important;
+  color: var(--k-text);
+  border-bottom: 1px solid var(--k-border);
+  box-shadow: none !important;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Inputs */
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+}
+
+/* Cards & Posts */
+.post-card,
+.feed-card,
+.publication,
+.feed-post,
+.card-konecta,
+[data-component="post"] {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Buttons */
+.btn-primary,
+.button-primary,
+button.primary {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover,
+.button-primary:hover,
+button.primary:hover {
+  background-color: var(--primary-dark);
+}
+
+.btn-gold {
+  background-color: #E4E6EB;
+  color: var(--text);
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-gold:hover {
+  background-color: #D8DADF;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+p {
+  line-height: 1.55;
+}
+
+.metadata-text {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Stories */
+.stories,
+.stories-container,
+.story-list {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.stories::-webkit-scrollbar,
+.story-list::-webkit-scrollbar {
+  display: none;
+}
+
+.story-card {
+  flex: 0 0 108px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+}
+
+/* Books & Content Carousels */
+.books-section,
+.content-section,
+.horizontal-content {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.books-list,
+.content-carousel,
+.horizontal-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.books-list::-webkit-scrollbar,
+.content-carousel::-webkit-scrollbar,
+.horizontal-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Horizontal Continuous Ticker (Right to Left, Seamless) */
+.konecta-ticker,
+.footer-marquee-viewport {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.konecta-ticker {
+  background: var(--navy);
+  color: #FFFFFF;
+  padding: 10px 0;
+}
+
+.konecta-ticker-track,
+.animate-marquee,
+.animate-footer-marquee {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: konecta-marquee var(--marquee-duration, 35s) linear infinite;
+}
+
+.konecta-ticker:hover .konecta-ticker-track,
+.footer-marquee-viewport:hover .animate-marquee,
+.footer-marquee-viewport:hover .animate-footer-marquee,
+.footer-marquee-viewport:focus-within .animate-marquee,
+.footer-marquee-viewport:focus-within .animate-footer-marquee {
+  animation-play-state: paused;
+}
+
+@keyframes konecta-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Bottom Navigation */
+.bottom-nav,
+.bottom-navigation,
+.mobile-bottom-nav {
+  background: #FFFFFF;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05);
+  z-index: 40;
+}
+
+/* KONECTA Splash Screen */
+.konecta-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 90% 25%, #0755ed 0%, transparent 48%),
+    linear-gradient(145deg, #0645ce, #062b91 55%, #001b68);
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  user-select: none;
+}
+
+.konecta-splash-top-wave {
+  position: absolute;
+  top: -115px;
+  left: -35%;
+  width: 150%;
+  height: 180px;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  background: linear-gradient(90deg, #0864ff, #001b72);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.konecta-splash-bottom-wave {
+  position: absolute;
+  bottom: -125px;
+  left: -20%;
+  width: 150%;
+  height: 230px;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  background: linear-gradient(160deg, #0752d8, #2588ff 65%, #72b9ff);
+  box-shadow:
+    0 -18px 0 rgba(30, 115, 255, 0.35),
+    0 -35px 0 rgba(0, 20, 85, 0.5);
+  pointer-events: none;
+}
+
+.konecta-splash-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: konectaSplashAppear 0.8s ease-out;
+}
+
+.konecta-splash-title {
+  font-size: clamp(38px, 10vw, 58px);
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin: 18px 0 0;
+  color: #ffffff !important;
+  line-height: 1.1;
+}
+
+.konecta-splash-slogan {
+  font-size: clamp(17px, 4.5vw, 23px);
+  line-height: 1.5;
+  font-weight: 500;
+  margin-top: 43px;
+  color: #f5f8ff;
+}
+
+.konecta-splash-loader {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(56px, 11vh, 95px);
+}
+
+.konecta-splash-spinner {
+  width: 68px;
+  height: 68px;
+  border: 7px solid rgba(255, 255, 255, 0.95);
+  border-right-color: #2988ff;
+  border-bottom-color: #72baff;
+  border-radius: 50%;
+  animation: konectaSplashSpin 1s linear infinite;
+}
+
+@keyframes konectaSplashSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes konectaSplashAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .konecta-ticker-track,
+  .animate-marquee,
+  .animate-footer-marquee {
+    animation: none;
+  }
+}
+
+/* Company Apps */
+.company-apps {
+  padding: 24px 18px;
+  background: #fff;
+  border-top: 1px solid #e8ebf0;
+}
+
+.company-apps h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.company-apps-list {
+  display: grid;
+  gap: 12px;
+}
+
+.company-app {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  background: #f7f9fc;
+  border: 1px solid #e8edf4;
+  border-radius: 17px;
+  text-decoration: none;
+  color: #172033;
+  transition: background .2s ease;
+}
+
+.company-app:hover {
+  background: #eef4ff;
+}
+
+.company-app img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 13px;
+  flex-shrink: 0;
+}
+
+.company-app-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.company-app-info strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.company-app-info span {
+  font-size: 13px;
+  color: #788397;
+}
+
+.app-arrow {
+  font-size: 23px;
+  color: #2879e8;
+}
+

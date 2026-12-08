@@ -1,0 +1,49 @@
+{
+  "module_key": "feed.mute_filter_policy_core_engine",
+  "name": "Filtro de Palavras e Perfis Silenciados — Políticas de Acesso (Núcleo Base)",
+  "description": "Matriz de permissões e privacidade verificável para filtro de palavras e perfis silenciados no domínio feed.",
+  "domain": "feed",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 98,
+  "createdAt": "2026-11-16T21:32:13.693Z",
+  "features": [
+    {
+      "feature_key": "feed.mute_filter_policy_core_engine.core_engine",
+      "name": "Matriz de Políticas de FeedMuteRule",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em feed.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.mute_filter_policy_core_engine",
+      "status": "active",
+      "priority": 98,
+      "acceptance_criteria": [
+        "Aplica correspondência normalizada sem acentos",
+        "Regras expiradas não filtram"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/muteFilterPolicyCoreEnginePolicy.service.ts",
+      "testFile": "tests/mute-filter-policy-core-engine.test.ts"
+    },
+    {
+      "feature_key": "feed.mute_filter_policy_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de FeedMuteRule",
+      "description": "Processa conjuntos de registos de feed, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "feed",
+      "supabaseDomain": "social",
+      "module_key": "feed.mute_filter_policy_core_engine",
+      "status": "active",
+      "priority": 96,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (feed.mute_filter_policy_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "feed.mute_filter_policy_core_engine.core_engine"
+      ],
+      "entryPoint": "src/muteFilterPolicyCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/mute-filter-policy-core-engine.test.ts"
+    }
+  ]
+}

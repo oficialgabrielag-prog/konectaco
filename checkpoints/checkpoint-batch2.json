@@ -1,0 +1,63 @@
+{
+  "batch": "batch2",
+  "timestamp": "2026-11-16T21:09:01.030Z",
+  "beforeFiles": 150,
+  "afterFiles": 178,
+  "newFilesCreated": 28,
+  "createdFiles": [
+    "packages/feed/cursor-pagination/package.json",
+    "packages/feed/cursor-pagination/tsconfig.json",
+    "packages/feed/cursor-pagination/src/cursorWindow.service.ts",
+    "packages/feed/cursor-pagination/tests/cursorWindow.test.ts",
+    "packages/feed/cursor-pagination/src/index.ts",
+    "packages/feed/cursor-pagination/module.manifest.json",
+    "packages/feed/cursor-pagination/README.md",
+    "packages/posts/mention-parser/package.json",
+    "packages/posts/mention-parser/tsconfig.json",
+    "packages/posts/mention-parser/src/mentionParser.service.ts",
+    "packages/posts/mention-parser/tests/mentionParser.test.ts",
+    "packages/posts/mention-parser/src/index.ts",
+    "packages/posts/mention-parser/module.manifest.json",
+    "packages/posts/mention-parser/README.md",
+    "packages/moderation/rate-guard/package.json",
+    "packages/moderation/rate-guard/tsconfig.json",
+    "packages/moderation/rate-guard/src/rateGuard.service.ts",
+    "packages/moderation/rate-guard/tests/rateGuard.test.ts",
+    "packages/moderation/rate-guard/src/index.ts",
+    "packages/moderation/rate-guard/module.manifest.json",
+    "packages/moderation/rate-guard/README.md",
+    "packages/ai/prompt-budget/package.json",
+    "packages/ai/prompt-budget/tsconfig.json",
+    "packages/ai/prompt-budget/src/promptBudget.service.ts",
+    "packages/ai/prompt-budget/tests/promptBudget.test.ts",
+    "packages/ai/prompt-budget/src/index.ts",
+    "packages/ai/prompt-budget/module.manifest.json",
+    "packages/ai/prompt-budget/README.md"
+  ],
+  "skippedModules": [],
+  "registeredPackages": 7,
+  "registeredFeatures": 7,
+  "verification": {
+    "packagesChecked": 7,
+    "passedTests": 7,
+    "failedTests": 0,
+    "typecheckErrors": []
+  },
+  "benchmark": {
+    "generationMs": 25,
+    "verificationMs": 18824,
+    "filesPerSecondGeneration": 1120
+  },
+  "audit": {
+    "timestamp": "2026-11-16T21:09:01.030Z",
+    "totalFiles": 178,
+    "srcFiles": 98,
+    "packageFiles": 49,
+    "testFiles": 13,
+    "emptyFiles": [],
+    "duplicateModuleKeys": [],
+    "duplicateFeatureKeys": [],
+    "registeredPackages": 7,
+    "registeredFeatures": 7
+  }
+}

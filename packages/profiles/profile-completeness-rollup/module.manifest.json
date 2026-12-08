@@ -1,0 +1,49 @@
+{
+  "module_key": "profiles.profile_completeness_rollup",
+  "name": "Auditor de Integridade e Completude de Perfil",
+  "description": "Calcula preenchimento real de biografia, avatar, província e interesses sem métricas fictícias.",
+  "domain": "profiles",
+  "supabaseDomain": "core",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 85,
+  "createdAt": "2026-11-16T21:31:55.910Z",
+  "features": [
+    {
+      "feature_key": "profiles.profile_completeness_rollup.core_engine",
+      "name": "Agregador de Métricas de ProfileCompletenessInput",
+      "description": "Consolida contagens reais e taxas normalizadas sem valores simulados para profiles.",
+      "domain": "profiles",
+      "supabaseDomain": "core",
+      "module_key": "profiles.profile_completeness_rollup",
+      "status": "active",
+      "priority": 85,
+      "acceptance_criteria": [
+        "Cada campo obrigatório contribui com peso fixo verificável",
+        "Percentagem final entre 0 e 100"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/profileCompletenessRollupRollup.service.ts",
+      "testFile": "tests/profile-completeness-rollup.test.ts"
+    },
+    {
+      "feature_key": "profiles.profile_completeness_rollup.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ProfileCompletenessInput",
+      "description": "Processa conjuntos de registos de profiles, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "profiles",
+      "supabaseDomain": "core",
+      "module_key": "profiles.profile_completeness_rollup",
+      "status": "active",
+      "priority": 83,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (profiles.profile_completeness_rollup)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "profiles.profile_completeness_rollup.core_engine"
+      ],
+      "entryPoint": "src/profileCompletenessRollupBatchAudit.service.ts",
+      "testFile": "tests/profile-completeness-rollup.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "module_key": "accessibility.accessibility_contrast_validator",
+  "name": "Verificador de Rácio de Contraste WCAG AA/AAA",
+  "description": "Calcula luminância relativa e rácio de contraste entre cores hexadecimais de interface.",
+  "domain": "accessibility",
+  "supabaseDomain": "core",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 76,
+  "createdAt": "2026-11-16T21:31:55.933Z",
+  "features": [
+    {
+      "feature_key": "accessibility.accessibility_contrast_validator.core_engine",
+      "name": "Motor de Pontuação de ColorContrastPair",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para accessibility.",
+      "domain": "accessibility",
+      "supabaseDomain": "core",
+      "module_key": "accessibility.accessibility_contrast_validator",
+      "status": "active",
+      "priority": 76,
+      "acceptance_criteria": [
+        "Texto normal exige contraste mínimo 4.5:1",
+        "Texto grande exige contraste mínimo 3.0:1"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/accessibilityContrastValidatorScorer.service.ts",
+      "testFile": "tests/accessibility-contrast-validator.test.ts"
+    },
+    {
+      "feature_key": "accessibility.accessibility_contrast_validator.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ColorContrastPair",
+      "description": "Processa conjuntos de registos de accessibility, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "accessibility",
+      "supabaseDomain": "core",
+      "module_key": "accessibility.accessibility_contrast_validator",
+      "status": "active",
+      "priority": 74,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (accessibility.accessibility_contrast_validator)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "accessibility.accessibility_contrast_validator.core_engine"
+      ],
+      "entryPoint": "src/accessibilityContrastValidatorBatchAudit.service.ts",
+      "testFile": "tests/accessibility-contrast-validator.test.ts"
+    }
+  ]
+}

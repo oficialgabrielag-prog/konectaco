@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="konectaBg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14386B" />
+      <stop offset="100%" stop-color="#081730" />
+    </linearGradient>
+    <radialGradient id="konectaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F5BD35" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#102D57" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#konectaBg)" />
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#konectaGlow)" />
+  <rect x="34" y="34" width="956" height="956" rx="214" stroke="rgba(255,255,255,0.16)" stroke-width="4" />
+  <path
+    d="M 398 534 L 694 294"
+    stroke="#FFFFFF"
+    stroke-width="110"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 444 520 L 694 724"
+    stroke="#E5A91F"
+    stroke-width="110"
+    stroke-linecap="round"
+  />
+  <rect x="292" y="254" width="114" height="516" rx="32" fill="#F5BD35" />
+</svg>

@@ -1,0 +1,11 @@
+{
+  "name": "@konecta/feed-trending-angola-policy-core-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

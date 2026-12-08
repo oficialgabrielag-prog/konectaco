@@ -1,0 +1,16 @@
+name = "konecta-r2-media"
+main = "worker.ts"
+compatibility_date = "2025-11-01"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "konecta-media"
+
+[vars]
+SUPABASE_URL = "https://rrczdshxyuamtomuswmv.supabase.co"
+ALLOWED_ORIGINS = "https://konectaangola.online,https://www.konectaangola.online,https://konectaangola.com,https://www.konectaangola.com,http://localhost:3000"
+# Depois de publicar, defina PUBLIC_BASE_URL com o domínio público de media.
+# O domínio principal oficial é https://konectaangola.online.
+# Segredos obrigatórios via `wrangler secret put`:
+#   wrangler secret put SUPABASE_ANON_KEY
+#   wrangler secret put UPLOAD_TOKEN_SECRET

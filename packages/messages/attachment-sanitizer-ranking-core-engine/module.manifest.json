@@ -1,0 +1,49 @@
+{
+  "module_key": "messages.attachment_sanitizer_ranking_core_engine",
+  "name": "Guardião de Anexos de Conversa — Pontuação e Prioridade (Núcleo Base)",
+  "description": "Pontuação determinística baseada em sinais reais para guardião de anexos de conversa no domínio messages.",
+  "domain": "messages",
+  "supabaseDomain": "messaging",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:36:24.891Z",
+  "features": [
+    {
+      "feature_key": "messages.attachment_sanitizer_ranking_core_engine.core_engine",
+      "name": "Motor de Pontuação de ChatAttachmentMeta",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para messages.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.attachment_sanitizer_ranking_core_engine",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Bloqueia executáveis e scripts",
+        "Exige URL HTTPS Cloudinary ou storage verificado"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/attachmentSanitizerRankingCoreEngineScorer.service.ts",
+      "testFile": "tests/attachment-sanitizer-ranking-core-engine.test.ts"
+    },
+    {
+      "feature_key": "messages.attachment_sanitizer_ranking_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ChatAttachmentMeta",
+      "description": "Processa conjuntos de registos de messages, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "messages",
+      "supabaseDomain": "messaging",
+      "module_key": "messages.attachment_sanitizer_ranking_core_engine",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (messages.attachment_sanitizer_ranking_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "messages.attachment_sanitizer_ranking_core_engine.core_engine"
+      ],
+      "entryPoint": "src/attachmentSanitizerRankingCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/attachment-sanitizer-ranking-core-engine.test.ts"
+    }
+  ]
+}

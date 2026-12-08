@@ -1,0 +1,49 @@
+{
+  "module_key": "moderation.cooldown_penalty_calc_quota_core_engine",
+  "name": "Calculadora de Suspensão Progressiva — Quotas e Anti-Abuso (Núcleo Base)",
+  "description": "Controlo de capacidade e janela anti-rajada para calculadora de suspensão progressiva no domínio moderation.",
+  "domain": "moderation",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-17T04:23:33.771Z",
+  "features": [
+    {
+      "feature_key": "moderation.cooldown_penalty_calc_quota_core_engine.core_engine",
+      "name": "Controlador de Quotas de StrikePenaltyInput",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para moderation.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.cooldown_penalty_calc_quota_core_engine",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Escala duração em horas conforme reincidência verificada",
+        "Nunca aplica sanção sem motivo"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/cooldownPenaltyCalcQuotaCoreEngineQuota.service.ts",
+      "testFile": "tests/cooldown-penalty-calc-quota-core-engine.test.ts"
+    },
+    {
+      "feature_key": "moderation.cooldown_penalty_calc_quota_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de StrikePenaltyInput",
+      "description": "Processa conjuntos de registos de moderation, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.cooldown_penalty_calc_quota_core_engine",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (moderation.cooldown_penalty_calc_quota_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "moderation.cooldown_penalty_calc_quota_core_engine.core_engine"
+      ],
+      "entryPoint": "src/cooldownPenaltyCalcQuotaCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/cooldown-penalty-calc-quota-core-engine.test.ts"
+    }
+  ]
+}

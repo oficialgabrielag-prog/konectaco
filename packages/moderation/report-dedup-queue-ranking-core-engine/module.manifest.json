@@ -1,0 +1,49 @@
+{
+  "module_key": "moderation.report_dedup_queue_ranking_core_engine",
+  "name": "Deduplicador de Denúncias por Alvo — Pontuação e Prioridade (Núcleo Base)",
+  "description": "Pontuação determinística baseada em sinais reais para deduplicador de denúncias por alvo no domínio moderation.",
+  "domain": "moderation",
+  "supabaseDomain": "ai",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-17T04:23:33.757Z",
+  "features": [
+    {
+      "feature_key": "moderation.report_dedup_queue_ranking_core_engine.core_engine",
+      "name": "Motor de Pontuação de ModerationReportKey",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para moderation.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.report_dedup_queue_ranking_core_engine",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Um utilizador não cria denúncias repetidas para o mesmo alvo aberto",
+        "Múltiplos denunciantes elevam prioridade da fila"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/reportDedupQueueRankingCoreEngineScorer.service.ts",
+      "testFile": "tests/report-dedup-queue-ranking-core-engine.test.ts"
+    },
+    {
+      "feature_key": "moderation.report_dedup_queue_ranking_core_engine.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ModerationReportKey",
+      "description": "Processa conjuntos de registos de moderation, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "moderation",
+      "supabaseDomain": "ai",
+      "module_key": "moderation.report_dedup_queue_ranking_core_engine",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (moderation.report_dedup_queue_ranking_core_engine)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "moderation.report_dedup_queue_ranking_core_engine.core_engine"
+      ],
+      "entryPoint": "src/reportDedupQueueRankingCoreEngineBatchAudit.service.ts",
+      "testFile": "tests/report-dedup-queue-ranking-core-engine.test.ts"
+    }
+  ]
+}

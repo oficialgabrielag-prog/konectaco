@@ -1,0 +1,49 @@
+{
+  "module_key": "reels.reel_audio_sync_scheduler",
+  "name": "Fila de Sincronização Áudio-Vídeo de Reels",
+  "description": "Agenda tarefas de corte, compensação de latência de áudio e geração de miniaturas por prioridade.",
+  "domain": "reels",
+  "supabaseDomain": "reels",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 91,
+  "createdAt": "2026-11-16T21:31:55.903Z",
+  "features": [
+    {
+      "feature_key": "reels.reel_audio_sync_scheduler.core_engine",
+      "name": "Fila Prioritária de ReelSyncJob",
+      "description": "Agenda e ordena tarefas por prioridade e instante temporal em reels.",
+      "domain": "reels",
+      "supabaseDomain": "reels",
+      "module_key": "reels.reel_audio_sync_scheduler",
+      "status": "active",
+      "priority": 91,
+      "acceptance_criteria": [
+        "Offset limitado entre -5000ms e +5000ms",
+        "Máximo de 3 tentativas com recuo exponencial"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/reelAudioSyncSchedulerScheduler.service.ts",
+      "testFile": "tests/reel-audio-sync-scheduler.test.ts"
+    },
+    {
+      "feature_key": "reels.reel_audio_sync_scheduler.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ReelSyncJob",
+      "description": "Processa conjuntos de registos de reels, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "reels",
+      "supabaseDomain": "reels",
+      "module_key": "reels.reel_audio_sync_scheduler",
+      "status": "active",
+      "priority": 89,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (reels.reel_audio_sync_scheduler)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "reels.reel_audio_sync_scheduler.core_engine"
+      ],
+      "entryPoint": "src/reelAudioSyncSchedulerBatchAudit.service.ts",
+      "testFile": "tests/reel-audio-sync-scheduler.test.ts"
+    }
+  ]
+}

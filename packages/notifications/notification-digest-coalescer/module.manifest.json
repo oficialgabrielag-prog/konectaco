@@ -1,0 +1,49 @@
+{
+  "module_key": "notifications.notification_digest_coalescer",
+  "name": "Agrupador Anti-Ruído de Notificações Web Push",
+  "description": "Agrupa notificações semelhantes numa janela curta para evitar sobrecarga de alertas no dispositivo.",
+  "domain": "notifications",
+  "supabaseDomain": "infrastructure",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 86,
+  "createdAt": "2026-11-16T21:31:55.908Z",
+  "features": [
+    {
+      "feature_key": "notifications.notification_digest_coalescer.core_engine",
+      "name": "Controlador de Quotas de NotificationBurstItem",
+      "description": "Aplica janelas temporais anti-rajada e deduplicação em memória para notifications.",
+      "domain": "notifications",
+      "supabaseDomain": "infrastructure",
+      "module_key": "notifications.notification_digest_coalescer",
+      "status": "active",
+      "priority": 86,
+      "acceptance_criteria": [
+        "Máximo de 1 envio push por grupo em janela de 60s",
+        "Atores duplicados na mesma janela são deduplicados"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/notificationDigestCoalescerQuota.service.ts",
+      "testFile": "tests/notification-digest-coalescer.test.ts"
+    },
+    {
+      "feature_key": "notifications.notification_digest_coalescer.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de NotificationBurstItem",
+      "description": "Processa conjuntos de registos de notifications, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "notifications",
+      "supabaseDomain": "infrastructure",
+      "module_key": "notifications.notification_digest_coalescer",
+      "status": "active",
+      "priority": 84,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (notifications.notification_digest_coalescer)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "notifications.notification_digest_coalescer.core_engine"
+      ],
+      "entryPoint": "src/notificationDigestCoalescerBatchAudit.service.ts",
+      "testFile": "tests/notification-digest-coalescer.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "module_key": "security.security_session_risk_scorer",
+  "name": "Avaliador Determinístico de Risco de Sessão",
+  "description": "Pontua anomalias de tentativa repetida, alteração súbita de dispositivo e bloqueios preventivos.",
+  "domain": "security",
+  "supabaseDomain": "security",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 94,
+  "createdAt": "2026-11-16T21:30:49.389Z",
+  "features": [
+    {
+      "feature_key": "security.security_session_risk_scorer.core_engine",
+      "name": "Motor de Pontuação de SessionRiskSignal",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para security.",
+      "domain": "security",
+      "supabaseDomain": "security",
+      "module_key": "security.security_session_risk_scorer",
+      "status": "active",
+      "priority": 94,
+      "acceptance_criteria": [
+        "Tentativas falhadas consecutivas elevam risco linearmente",
+        "Conta verificada reduz falso positivo dentro de limites"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/securitySessionRiskScorerScorer.service.ts",
+      "testFile": "tests/security-session-risk-scorer.test.ts"
+    },
+    {
+      "feature_key": "security.security_session_risk_scorer.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de SessionRiskSignal",
+      "description": "Processa conjuntos de registos de security, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "security",
+      "supabaseDomain": "security",
+      "module_key": "security.security_session_risk_scorer",
+      "status": "active",
+      "priority": 92,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (security.security_session_risk_scorer)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "security.security_session_risk_scorer.core_engine"
+      ],
+      "entryPoint": "src/securitySessionRiskScorerBatchAudit.service.ts",
+      "testFile": "tests/security-session-risk-scorer.test.ts"
+    }
+  ]
+}

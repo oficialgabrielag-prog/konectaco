@@ -1,0 +1,49 @@
+{
+  "module_key": "challenges.challenge_jury_scorer",
+  "name": "Pontuador Ponderado de Júri de Desafios",
+  "description": "Agrega critérios de inovação, viabilidade e impacto social em Angola para classificação justa de ideias.",
+  "domain": "challenges",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 83,
+  "createdAt": "2026-11-16T21:31:55.932Z",
+  "features": [
+    {
+      "feature_key": "challenges.challenge_jury_scorer.core_engine",
+      "name": "Motor de Pontuação de ChallengeEvaluation",
+      "description": "Calcula pontuação ponderada normalizada (0..100) para challenges.",
+      "domain": "challenges",
+      "supabaseDomain": "social",
+      "module_key": "challenges.challenge_jury_scorer",
+      "status": "active",
+      "priority": 83,
+      "acceptance_criteria": [
+        "Cada critério é limitado de 0 a 10",
+        "Média ponderada normalizada para escala 0..100"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/challengeJuryScorerScorer.service.ts",
+      "testFile": "tests/challenge-jury-scorer.test.ts"
+    },
+    {
+      "feature_key": "challenges.challenge_jury_scorer.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de ChallengeEvaluation",
+      "description": "Processa conjuntos de registos de challenges, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "challenges",
+      "supabaseDomain": "social",
+      "module_key": "challenges.challenge_jury_scorer",
+      "status": "active",
+      "priority": 81,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (challenges.challenge_jury_scorer)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "challenges.challenge_jury_scorer.core_engine"
+      ],
+      "entryPoint": "src/challengeJuryScorerBatchAudit.service.ts",
+      "testFile": "tests/challenge-jury-scorer.test.ts"
+    }
+  ]
+}

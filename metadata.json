@@ -1,0 +1,8 @@
+{
+  "name": "KONECTA Angola",
+  "description": "Rede social e plataforma colaborativa para Angola, integrando feeds, comunidades, reels e serviços profissionais.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ],
+  "permissions": []
+}

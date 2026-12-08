@@ -1,0 +1,49 @@
+{
+  "module_key": "social.social_graph_visibility",
+  "name": "Matriz de Privacidade e Visibilidade Social",
+  "description": "Determina se um utilizador pode visualizar, comentar ou partilhar com base em bloqueios, seguidores e visibilidade.",
+  "domain": "social",
+  "supabaseDomain": "social",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 95,
+  "createdAt": "2026-11-16T21:30:17.231Z",
+  "features": [
+    {
+      "feature_key": "social.social_graph_visibility.core_engine",
+      "name": "Matriz de Políticas de SocialAccessContext",
+      "description": "Avalia autorização, bloqueios e privilégios contextuais em social.",
+      "domain": "social",
+      "supabaseDomain": "social",
+      "module_key": "social.social_graph_visibility",
+      "status": "active",
+      "priority": 95,
+      "acceptance_criteria": [
+        "Bloqueio mútuo nega sempre leitura e interação",
+        "Perfil privado exige relação de seguidor aprovada"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/socialGraphVisibilityPolicy.service.ts",
+      "testFile": "tests/social-graph-visibility.test.ts"
+    },
+    {
+      "feature_key": "social.social_graph_visibility.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de SocialAccessContext",
+      "description": "Processa conjuntos de registos de social, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "social",
+      "supabaseDomain": "social",
+      "module_key": "social.social_graph_visibility",
+      "status": "active",
+      "priority": 93,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (social.social_graph_visibility)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "social.social_graph_visibility.core_engine"
+      ],
+      "entryPoint": "src/socialGraphVisibilityBatchAudit.service.ts",
+      "testFile": "tests/social-graph-visibility.test.ts"
+    }
+  ]
+}

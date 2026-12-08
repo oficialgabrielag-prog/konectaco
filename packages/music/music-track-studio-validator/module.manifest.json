@@ -1,0 +1,49 @@
+{
+  "module_key": "music.music_track_studio_validator",
+  "name": "Validador de Faixas de Áudio e Licenciamento",
+  "description": "Valida BPM, duração, créditos de artista e estado de sincronização de faixas no estúdio musical.",
+  "domain": "music",
+  "supabaseDomain": "reels",
+  "version": "1.0.0",
+  "status": "active",
+  "priority": 90,
+  "createdAt": "2026-11-16T21:31:55.903Z",
+  "features": [
+    {
+      "feature_key": "music.music_track_studio_validator.core_engine",
+      "name": "Validação Estrita de MusicTrackMetadata",
+      "description": "Verifica integridade estrutural, campos obrigatórios e limites seguros para music.",
+      "domain": "music",
+      "supabaseDomain": "reels",
+      "module_key": "music.music_track_studio_validator",
+      "status": "active",
+      "priority": 90,
+      "acceptance_criteria": [
+        "BPM válido entre 40 e 240",
+        "Duração mínima de 3 segundos e URL HTTPS obrigatória"
+      ],
+      "dependencies": [],
+      "entryPoint": "src/musicTrackStudioValidatorValidator.service.ts",
+      "testFile": "tests/music-track-studio-validator.test.ts"
+    },
+    {
+      "feature_key": "music.music_track_studio_validator.batch_audit",
+      "name": "Auditoria e Consolidação em Lote de MusicTrackMetadata",
+      "description": "Processa conjuntos de registos de music, calcula taxa de aprovação e garante rastreabilidade do módulo.",
+      "domain": "music",
+      "supabaseDomain": "reels",
+      "module_key": "music.music_track_studio_validator",
+      "status": "active",
+      "priority": 88,
+      "acceptance_criteria": [
+        "Processar lotes mantendo isolamento por module_key (music.music_track_studio_validator)",
+        "Contabilizar separadamente itens aceites, rejeitados e pontuação média determinística"
+      ],
+      "dependencies": [
+        "music.music_track_studio_validator.core_engine"
+      ],
+      "entryPoint": "src/musicTrackStudioValidatorBatchAudit.service.ts",
+      "testFile": "tests/music-track-studio-validator.test.ts"
+    }
+  ]
+}

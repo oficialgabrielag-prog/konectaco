@@ -528,3 +528,104 @@ p {
   color: #2879e8;
 }
 
+
+
+/* ==========================================
+   KONECTA — ACABAMENTO MODERNO
+   Refinamento visual sem alterar fluxos ou funcionalidades
+   ========================================== */
+:root {
+  --k-modern-blue: #1877F2;
+  --k-modern-blue-soft: #EAF3FF;
+  --k-modern-line: rgba(28, 30, 33, 0.075);
+  --k-modern-shadow: 0 8px 28px rgba(24, 39, 75, 0.055);
+}
+
+.app-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom-color: rgba(24, 39, 75, 0.09) !important;
+  box-shadow: 0 4px 18px rgba(24, 39, 75, 0.035) !important;
+}
+
+.app-header button,
+.bottom-nav button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-header button:focus-visible,
+.bottom-nav button:focus-visible,
+.k-modern-post-card button:focus-visible {
+  outline: 3px solid rgba(24, 119, 242, 0.35);
+  outline-offset: 3px;
+}
+
+.k-modern-post-card {
+  background: #fff;
+  border: 1px solid rgba(28, 30, 33, 0.075) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 8px rgba(24, 39, 75, 0.035), 0 12px 30px rgba(24, 39, 75, 0.035) !important;
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-top-color: rgba(28, 30, 33, 0.09) !important;
+  box-shadow: 0 -8px 28px rgba(24, 39, 75, 0.07) !important;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 2px);
+}
+
+.bottom-nav > div {
+  min-height: 62px;
+}
+
+.bottom-nav button[aria-current="page"] {
+  background: linear-gradient(180deg, rgba(24, 119, 242, 0.09), rgba(24, 119, 242, 0));
+}
+
+.bottom-nav button[aria-label="Criar"] {
+  box-shadow: 0 5px 14px rgba(24, 119, 242, 0.28);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+input, textarea, select {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: none;
+  border-color: var(--k-modern-blue) !important;
+  box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-modern-post-card:hover {
+    border-color: rgba(24, 119, 242, 0.18) !important;
+    box-shadow: 0 5px 16px rgba(24, 39, 75, 0.06), 0 18px 38px rgba(24, 39, 75, 0.045) !important;
+  }
+
+  .bottom-nav button[aria-current="page"]:hover {
+    background-color: var(--k-modern-blue-soft);
+  }
+}
+
+@media (max-width: 640px) {
+  .k-modern-post-card {
+    border-radius: 12px !important;
+  }
+
+  .app-header {
+    box-shadow: 0 3px 14px rgba(24, 39, 75, 0.045) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-modern-post-card,
+  .bottom-nav button[aria-label="Criar"],
+  input, textarea, select {
+    transition: none !important;
+  }
+}

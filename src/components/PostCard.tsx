@@ -115,7 +115,7 @@ export const PostCard: React.FC<PostCardProps> = ({
   const commentsCount = post.comments_count || 0;
 
   return (
-    <article className="bg-white border-y sm:border border-[#E4E6EB] sm:rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] overflow-hidden">
+    <article className="k-modern-post-card bg-white border-y sm:border border-[#E4E6EB] sm:rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.05)] overflow-hidden">
       {/* Header */}
       <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
         <div
